@@ -1,6 +1,6 @@
 // Offline support: keeps the app working without internet once it has loaded.
 // Bump VERSION whenever files change, so the iPad picks up the new version.
-const VERSION = 'masa-v3';
+const VERSION = 'masa-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/screens.js', 'js/core/he.js', 'js/core/store.js', 'js/core/audio.js', 'js/core/level.js', 'js/core/ui.js',
@@ -20,7 +20,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    // no-cache: always ask the server whether a file changed (cheap when it hasn't).
+    fetch(e.request, { cache: 'no-cache' }).then(r => {
       const copy = r.clone();
       caches.open(VERSION).then(c => c.put(e.request, copy));
       return r;

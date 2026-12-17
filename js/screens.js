@@ -60,7 +60,14 @@ const DEST_ART = {
   paris: `<rect width="240" height="200" rx="28" fill="#cfeaff"/><circle cx="190" cy="48" r="20" fill="#ffe07a"/><rect y="150" width="240" height="50" fill="#9ad98a"/>${tower(120, 168, 0.48)}`,
   space: `<rect width="240" height="200" rx="28" fill="#1c2f7c"/>${[[30, 30], [70, 150], [200, 40], [180, 160], [120, 20], [40, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}<circle cx="170" cy="70" r="30" fill="#f3d08a"/><ellipse cx="170" cy="70" rx="52" ry="11" fill="none" stroke="#ffe2a0" stroke-width="6" transform="rotate(-15 170 70)"/><path d="M90 150 q-10-60 20-100 q30 40 20 100z" fill="#fff"/><circle cx="110" cy="100" r="9" fill="#3d7bff"/>`,
   body: `<rect width="240" height="200" rx="28" fill="#ffe0ea"/><path d="M120 160 C40 110 60 40 105 55 Q120 62 120 78 Q120 62 135 55 C180 40 200 110 120 160Z" fill="#ff5a7a"/><path d="M100 70 q-14 4 -16 20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`,
-  build: `<rect width="240" height="200" rx="28" fill="#fff0c2"/><rect y="160" width="240" height="40" fill="#e7b88b"/><path d="M60 160 V40 H190" stroke="#ffb000" stroke-width="12" fill="none"/><path d="M170 40 V95" stroke="#555" stroke-width="3"/><rect x="155" y="95" width="30" height="22" fill="#ff5a4e"/><rect x="30" y="150" width="60" height="14" fill="#ffb000"/>`,
+  build: `<rect width="240" height="200" rx="28" fill="#fff0c2"/><rect y="158" width="240" height="42" fill="#e7b88b"/>
+    <path d="M196 158 l12 -40 l12 40z" fill="#ff7a2f"/><rect x="199" y="132" width="18" height="7" fill="#fff"/><rect x="190" y="156" width="36" height="6" rx="2" fill="#ff7a2f"/>
+    <g transform="translate(24 0)"><rect x="34" y="136" width="118" height="26" rx="13" fill="#3a3d55"/>${[50, 75, 100, 125, 140].map(x => `<circle cx="${x - 3}" cy="149" r="7" fill="#8b93b8"/>`).join('')}
+    <rect x="44" y="96" width="98" height="42" rx="8" fill="#ffb000"/><rect x="100" y="70" width="44" height="46" rx="8" fill="#ffb000"/>
+    <rect x="108" y="78" width="28" height="22" rx="4" fill="#bfe6ff"/><path d="M120 116 v20" stroke="#d99a00" stroke-width="4"/>
+    <path d="M56 104 L30 62 L4 96" fill="none" stroke="#ffb000" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 92 q4 26 26 20 l-6 -20z" fill="#3a3d55"/>
+    <rect x="44" y="96" width="98" height="10" rx="5" fill="#ffd35c"/></g>`,
 };
 
 export function home(host) {
