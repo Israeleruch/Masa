@@ -52,3 +52,14 @@ export const putRec = (k, blob) => tx('rec', 'readwrite', s => s.put(blob, k));
 export const getRec = k => tx('rec', 'readonly', s => s.get(k)).catch(() => null);
 export const delRec = k => tx('rec', 'readwrite', s => s.delete(k));
 export const recKeys = () => tx('rec', 'readonly', s => s.getAllKeys()).catch(() => []);
+
+// ---------- Her artwork and letters (IndexedDB, this device only) ----------
+export const putArt = (k, v) => tx('art', 'readwrite', s => s.put(v, k));
+export const getArt = k => tx('art', 'readonly', s => s.get(k)).catch(() => null);
+export async function allArt() {
+  try {
+    const keys = await tx('art', 'readonly', s => s.getAllKeys());
+    const vals = await tx('art', 'readonly', s => s.getAll());
+    return keys.map((k, i) => ({ key: String(k), value: vals[i] }));
+  } catch { return []; }
+}
