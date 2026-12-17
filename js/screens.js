@@ -174,6 +174,7 @@ export function parent(host) {
 
         <section><h2>מדבקות</h2>
           <div class="stks">${H.PARIS_STOPS.map(p => s.stickers['paris/' + p.id] ? sticker(p.id, 64) : '').join('') || '<p class="hint">עוד אין מדבקות.</p>'}</div>
+          <label class="tog"><input type="checkbox" id="pc-unlock" ${s.unlockAll ? 'checked' : ''}> לפתוח את כל התחנות (לבדיקה)</label>
           <button class="btn danger" id="pc-reset">איפוס כל ההתקדמות</button>
         </section>
       </div>
@@ -182,6 +183,7 @@ export function parent(host) {
   $('#pc-name', host).addEventListener('input', e => update(st => { st.profile.name = e.target.value.trim(); }));
   $('#pc-home', host).addEventListener('input', e => update(st => { st.profile.home = e.target.value.trim(); }));
   $('#pc-look', host).addEventListener('click', () => go('#dress'));
+  $('#pc-unlock', host).addEventListener('change', e => update(st => { st.unlockAll = e.target.checked; }));
   $$('.lv', host).forEach(row => row.addEventListener('click', e => {
     const b = e.target.closest('.seg'); if (!b) return;
     update(st => { st.levels[row.dataset.k] = +b.dataset.n; st.streak[row.dataset.k] = 0; });

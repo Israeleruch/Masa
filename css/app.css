@@ -156,6 +156,8 @@ svg{display:block}
 .lv span{width:70px;font-weight:700}
 .seg.on{background:var(--blue);color:#fff}
 .stks{display:flex;gap:8px;flex-wrap:wrap}
+.pc .tog{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:12px}
+.pc .tog input{width:26px;height:26px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;z-index:20}
 
 .gear-hint:not(.show){height:0;overflow:hidden}
