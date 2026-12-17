@@ -15,7 +15,7 @@ export function dress(host) {
   const firstTime = !get().profile.look;
   const row = (key, vals, sw) => `<div class="row" data-k="${key}">${vals.map((v, i) => `<button class="sw" data-v="${key === 'hair' ? v : i}" aria-label="${key} ${i + 1}">${sw(v, i)}</button>`).join('')}</div>`;
   const dot = c => `<span class="chip" style="background:${c}"></span>`;
-  const mini = st => `<svg viewBox="-60 -190 120 110" width="64" height="58">${avatar({ ...look, hair: st, dress: look.dress }, 'smile')}</svg>`;
+  const mini = st => `<svg viewBox="-60 -190 120 110" width="100%" height="90%">${avatar({ ...look, hair: st, dress: look.dress }, 'smile')}</svg>`;
   host.innerHTML = `
     <div class="screen dress">
       <h1 class="he title">${esc(H.UI.howYouLook)}</h1>
