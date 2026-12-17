@@ -107,13 +107,13 @@ export function paris(host) {
         <div class="stk-count">${done.filter(Boolean).length} / ${H.PARIS_STOPS.length}</div>
       </header>
       <div class="stage">
-        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
           ${parisBackdrop()}
           <path d="${path}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
           <path d="${path}" fill="none" stroke="#f0b36a" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round"/>
           ${H.PARIS_STOPS.map((s, i) => {
             const [x, y] = STOP_POS[i], isDone = done[i], isOpen = i === openIdx || (openIdx === -1 && false), locked = !isDone && !isOpen;
-            return `<g class="stop ${isDone ? 'done' : ''} ${isOpen ? 'next' : ''} ${locked ? 'locked' : ''}" data-i="${i}" transform="translate(${x} ${y})">
+            return `<g class="stop ${isDone ? 'finished' : ''} ${isOpen ? 'next' : ''} ${locked ? 'locked' : ''}" data-i="${i}" transform="translate(${x} ${y})">
               <g class="pin">
                 <circle r="54" fill="${isDone ? '#ffd166' : isOpen ? '#fff' : '#e7ecff'}" stroke="${isDone ? '#f0a500' : isOpen ? '#ff5a4e' : '#b8c0e6'}" stroke-width="7"/>
                 <g opacity="${locked ? 0.45 : 1}">${STOP_ICONS[s.id]}</g>

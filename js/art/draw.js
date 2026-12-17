@@ -132,13 +132,24 @@ const ITEM_ART = {
   passport: () => `<rect x="-36" y="-48" width="72" height="96" rx="9" fill="#1f3f8f"/><rect x="18" y="-48" width="18" height="96" rx="6" fill="#132a63" opacity=".6"/>
     <circle cx="0" cy="-8" r="18" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M-18 -8 H18 M0 -26 Q-12 -8 0 10 Q12 -8 0 -26" fill="none" stroke="#ffd166" stroke-width="3"/>
     <rect x="-18" y="22" width="36" height="5" rx="2.5" fill="#ffd166"/>`,
-  shirt: () => `<path d="M-20 -42 L-50 -30 L-58 -6 L-38 2 L-36 44 H36 L38 2 L58 -6 L50 -30 L20 -42 Q0 -28 -20 -42Z" fill="#59c3ff"/>
+  shirt: (c = '#59c3ff') => `<path d="M-20 -42 L-50 -30 L-58 -6 L-38 2 L-36 44 H36 L38 2 L58 -6 L50 -30 L20 -42 Q0 -28 -20 -42Z" fill="${c}"/>
     <path d="M2 -34 L36 44 V2 L58 -6 L50 -30 L20 -42 Q12 -36 2 -34Z" fill="#2f97d6" opacity=".45"/>
     <path d="M-36 14 H36" stroke="#fff" stroke-width="8" opacity=".8"/>`,
-  swimsuit: () => `<path d="M-30 -46 L-22 -46 Q0 -18 22 -46 L30 -46 L34 4 Q20 20 26 48 L8 46 Q0 34 -8 46 L-26 48 Q-20 20 -34 4Z" fill="#ff5fa2"/>
-    <circle cx="-12" cy="0" r="6" fill="#ffe14d"/><circle cx="12" cy="18" r="6" fill="#ffe14d"/><circle cx="14" cy="-14" r="5" fill="#ffe14d"/>`,
-  sandals: () => [-26, 26].map(x => `<g transform="translate(${x} 0)"><ellipse cx="0" cy="0" rx="20" ry="46" fill="#e7b46e"/>
-    <path d="M-18 -18 Q0 -6 18 -18 M-18 14 Q0 26 18 14" stroke="#ff5fa2" stroke-width="7" fill="none" stroke-linecap="round"/></g>`).join(''),
+  swimsuit: () => `<path d="M-6 -56 Q-26 -60 -30 -54 L-34 -50" fill="none" stroke="#9a5a2a" stroke-width="4" stroke-linecap="round"/><path d="M0 -62 v-8 M-34 -50 H34" stroke="#9a5a2a" stroke-width="4" stroke-linecap="round"/><path d="M-6 -70 q6 -8 12 0" fill="none" stroke="#9a5a2a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-26 -48 L-20 -48 Q-20 -26 0 -24 Q20 -26 20 -48 L26 -48 Q30 -10 30 6 Q30 26 16 40 Q4 30 0 30 Q-4 30 -16 40 Q-30 26 -30 6 Q-30 -10 -26 -48Z" fill="#ff5fa2"/>
+    <path d="M8 -26 Q20 -26 20 -48 L26 -48 Q30 -10 30 6 Q30 26 16 40 Q10 34 8 32Z" fill="#d93f82" opacity=".5"/>
+    <path d="M-30 8 Q0 18 30 8" stroke="#ffe14d" stroke-width="7" fill="none"/>`,
+  ball: () => `<defs><clipPath id="ballc"><circle r="44"/></clipPath></defs>
+    <g clip-path="url(#ballc)"><rect x="-44" y="-44" width="88" height="88" fill="#fff"/>
+      <rect x="-44" y="-44" width="30" height="88" fill="#ff5a4e"/><rect x="14" y="-44" width="30" height="88" fill="#ffc531"/>
+      <ellipse rx="22" ry="46" fill="#fff"/><ellipse rx="11" ry="46" fill="#3d7bff"/>
+      <circle cx="16" cy="16" r="44" fill="#0a1440" opacity=".1"/></g>
+    <circle cy="-40" r="7" fill="#fff" stroke="#e6e9f5" stroke-width="2"/>
+    <path d="M-30 -24 A34 34 0 0 1 -14 -36" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".85"/>`,
+  flipflops: () => [-24, 24].map((x, i) => `<g transform="translate(${x} 0) rotate(${i ? 8 : -8})">
+    <path d="M0 -46 Q18 -46 18 -20 Q18 0 13 22 Q12 46 0 46 Q-12 46 -13 22 Q-18 0 -18 -20 Q-18 -46 0 -46Z" fill="#2fc4b2"/>
+    <path d="M6 -44 Q18 -40 18 -20 Q18 0 13 22 Q12 44 4 46Z" fill="#1f9a8b" opacity=".5"/>
+    <path d="M0 -26 L-15 -4 M0 -26 L15 -4" stroke="#ff5fa2" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-27" r="5" fill="#ff5fa2"/></g>`).join(''),
 };
 export const item = key => `<g class="art">${ITEM_ART[key]()}</g>`;
 
@@ -158,29 +169,42 @@ export function bedroom(w = 1200, h = 720) {
     <path d="M90 ${h - 378} h1020" stroke="#a7b2ff" stroke-width="10" stroke-linecap="round"/>`;
 }
 
-export function closet() {
-  return `<g><ellipse cx="0" cy="4" rx="110" ry="12" fill="#000" opacity=".12"/>
-    <rect x="-100" y="-300" width="200" height="300" rx="14" fill="#c98b56"/>
-    <rect x="-90" y="-290" width="88" height="280" rx="8" fill="#5b3a29"/>
-    <path d="M-2 -290 L-90 -276 L-90 -24 L-2 -10Z" fill="#e0a774"/>
-    <rect x="4" y="-290" width="86" height="280" rx="8" fill="#e0a774"/>
-    <path d="M40 -290 H90 V-10 H40Z" fill="#b97a47" opacity=".5"/>
-    <circle cx="16" cy="-150" r="6" fill="#ffd166"/><circle cx="-80" cy="-150" r="6" fill="#ffd166"/>
-    <path d="M-84 -250 H-8" stroke="#3a2414" stroke-width="5"/></g>`;
+export function closet(open = false) {
+  const doors = open
+    ? `<rect x="-90" y="-282" width="180" height="262" rx="8" fill="#5b3a29"/>
+       <path d="M-80 -250 H80" stroke="#c9a27a" stroke-width="6" stroke-linecap="round"/>
+       ${[-50, -10, 30].map((x, i) => `<path d="M${x} -250 v8 l-22 18 h44 l-22 -18" fill="none" stroke="#e8e0d8" stroke-width="4"/><rect x="${x - 20}" y="-224" width="40" height="${70 + i * 18}" rx="6" fill="${['#ff8f3f', '#7a5cff', '#36b87a'][i]}"/>`).join('')}
+       <path d="M-90 -282 L-130 -270 V-30 L-90 -20Z" fill="#e8a66b"/><path d="M90 -282 L130 -270 V-30 L90 -20Z" fill="#cf8c52"/>`
+    : `<rect x="-90" y="-282" width="88" height="262" rx="8" fill="#eaaa70"/><rect x="2" y="-282" width="88" height="262" rx="8" fill="#e09a5c"/>
+       <rect x="-76" y="-266" width="60" height="100" rx="8" fill="none" stroke="#c9844a" stroke-width="5"/><rect x="16" y="-266" width="60" height="100" rx="8" fill="none" stroke="#bd7a40" stroke-width="5"/>
+       <rect x="-76" y="-146" width="60" height="110" rx="8" fill="none" stroke="#c9844a" stroke-width="5"/><rect x="16" y="-146" width="60" height="110" rx="8" fill="none" stroke="#bd7a40" stroke-width="5"/>
+       <circle cx="-12" cy="-150" r="7" fill="#ffd166"/><circle cx="12" cy="-150" r="7" fill="#ffd166"/>`;
+  return `<g><ellipse cx="0" cy="4" rx="112" ry="12" fill="#000" opacity=".12"/>
+    <rect x="-100" y="-300" width="200" height="290" rx="14" fill="#c98b56"/>
+    <rect x="-108" y="-318" width="216" height="26" rx="10" fill="#b5763f"/>
+    <rect x="-90" y="-14" width="26" height="16" rx="4" fill="#9a5f2e"/><rect x="64" y="-14" width="26" height="16" rx="4" fill="#9a5f2e"/>
+    ${doors}</g>`;
 }
+
+// A stack of folded shirts (n of them), drawn under the top one.
+const SHIRT_COLORS = ['#59c3ff', '#ff7fb0', '#ffc531', '#36b87a', '#a98bff'];
+export function shirtStack(n) {
+  return Array.from({ length: n }, (_, i) => `<g transform="translate(${i % 2 ? 3 : -3} ${-i * 12}) scale(1 .92)">${ITEM_ART.shirt(SHIRT_COLORS[i % 5])}</g>`).join('');
+}
+export const shirtArt = i => `<g class="art">${ITEM_ART.shirt(SHIRT_COLORS[i % 5])}</g>`;
 
 // Paris skyline with the tower, for the module map.
 export function parisBackdrop(w = 1200, h = 720) {
-  const houses = [[60, 170], [150, 130], [235, 190], [330, 150], [860, 160], [950, 120], [1040, 180], [1130, 140]].map(([x, hh], i) =>
+  const houses = [[-380, 150], [-290, 180], [-200, 130], [-110, 170], [-20, 150], [60, 170], [150, 130], [235, 190], [330, 150], [860, 160], [950, 120], [1040, 180], [1130, 140], [1220, 170], [1310, 130], [1400, 160], [1490, 190]].map(([x, hh], i) =>
     `<rect x="${x}" y="${330 - hh}" width="84" height="${hh}" fill="${i % 2 ? '#c9d3ff' : '#b8c4fb'}"/><path d="M${x - 6} ${330 - hh} h96 l-12 -22 h-72z" fill="#7f8fd9"/>` +
     [0, 1, 2].map(r => [0, 1].map(c => `<rect x="${x + 16 + c * 34}" y="${330 - hh + 18 + r * 34}" width="18" height="22" rx="3" fill="#fff" opacity=".8"/>`).join('')).join('')).join('');
   return `<defs><linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#dff2ff"/></linearGradient></defs>
-    <rect width="${w}" height="${h}" fill="url(#pSky)"/>
+    <rect x="-700" y="-500" width="${w + 1400}" height="${h + 1000}" fill="url(#pSky)"/>
     <circle cx="1060" cy="90" r="46" fill="#ffe07a"/><circle cx="1060" cy="90" r="64" fill="#ffe07a" opacity=".25"/>
     <g opacity=".95">${tower(600, 330, 1)}</g>
     ${houses}
-    <rect y="330" width="${w}" height="${h - 330}" fill="#9ad98a"/>
-    <path d="M0 470 Q300 400 600 470 T1200 450 V540 Q900 520 600 560 T0 560Z" fill="#5fb8f0"/>
+    <rect x="-700" y="330" width="${w + 1400}" height="${h + 500}" fill="#9ad98a"/>
+    <path d="M-700 480 Q-300 420 0 470 Q300 400 600 470 T1200 450 Q1500 430 1900 470 V560 Q1500 540 1200 545 Q900 520 600 560 T0 560 Q-300 570 -700 550Z" fill="#5fb8f0"/>
     <path d="M60 500 Q300 450 560 505" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>`;
 }
 

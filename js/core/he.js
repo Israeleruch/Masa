@@ -85,10 +85,11 @@ export const ITEMS = {
   passport: { def: 'הַדַּרְכּוֹן',  name: 'דַּרְכּוֹן' },
   shirt:    { def: 'הַחֻלְצָה',   name: 'חֻלְצָה', plural: 'חֻלְצוֹת' },
   swimsuit: { def: 'בֶּגֶד הַיָּם', name: 'בֶּגֶד יָם' },
-  sandals:  { def: 'הַסַּנְדָּלִים', name: 'סַנְדָּלִים' },
+  ball:     { def: 'כַּדּוּר הַיָּם', name: 'כַּדּוּר יָם' },
+  flipflops: { def: 'הַכַּפְכַּפִּים', name: 'כַּפְכַּפִּים' },
 };
 export const WINTER = ['hat', 'scarf', 'coat', 'gloves', 'boots', 'sweater', 'passport'];
-export const SUMMER = ['swimsuit', 'sandals'];
+export const SUMMER = ['swimsuit', 'ball', 'flipflops'];
 
 export const WINTER_Q = ['בַּחֹרֶף', 'קַר.', 'מָה', 'לֹא', 'צָרִיךְ?', 'שִׂימִי', 'בָּאָרוֹן.'];
 export const CLOSET = 'הָאָרוֹן';
