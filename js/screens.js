@@ -1,0 +1,229 @@
+// Screens around the games: dress-up, the journey home, the Paris map, the parent corner.
+import * as H from './core/he.js';
+import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBackdrop, STOP_ICONS, lock, sticker, tower, bag } from './art/draw.js';
+import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
+import { get, update, reset, putRec, getRec, delRec, recKeys } from './core/store.js';
+import { line, sfx, tts } from './core/audio.js';
+
+const go = h => { location.hash = h; };
+const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`;
+const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+
+// ---------- Dress-up ----------
+export function dress(host) {
+  const look = { ...(get().profile.look || DEFAULT_LOOK) };
+  const firstTime = !get().profile.look;
+  const row = (key, vals, sw) => `<div class="row" data-k="${key}">${vals.map((v, i) => `<button class="sw" data-v="${key === 'hair' ? v : i}" aria-label="${key} ${i + 1}">${sw(v, i)}</button>`).join('')}</div>`;
+  const dot = c => `<span class="chip" style="background:${c}"></span>`;
+  const mini = st => `<svg viewBox="-60 -190 120 110" width="64" height="58">${avatar({ ...look, hair: st, dress: look.dress }, 'smile')}</svg>`;
+  host.innerHTML = `
+    <div class="screen dress">
+      <h1 class="he title">${esc(H.UI.howYouLook)}</h1>
+      <div class="dress-body">
+        <div class="mirror"><svg viewBox="-110 -215 220 230"><g class="me"></g></svg></div>
+        <div class="pickers">
+          ${row('skin', SKINS, dot)}
+          ${row('hair', HAIR_STYLES, mini)}
+          ${row('hairColor', HAIR_COLORS, dot)}
+          ${row('dress', DRESSES, dot)}
+        </div>
+      </div>
+      <button class="big ready he">${esc(H.UI.ready)}</button>
+    </div>`;
+  const paint = () => {
+    $('.me', host).innerHTML = avatar(look, 'smile');
+    $$('.row', host).forEach(r => $$('.sw', r).forEach(b => b.classList.toggle('on', String(look[r.dataset.k]) === b.dataset.v)));
+    $$('.row[data-k="hair"] .sw', host).forEach(b => { b.innerHTML = mini(b.dataset.v); });
+  };
+  host.addEventListener('click', e => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    const k = b.closest('.row').dataset.k;
+    look[k] = k === 'hair' ? b.dataset.v : +b.dataset.v;
+    sfx.pop(); paint(); anim($('.mirror', host), 'bump');
+  });
+  $('.ready', host).addEventListener('click', () => {
+    update(s => { s.profile.look = look; });
+    line('pretty');
+    go(firstTime ? '#home' : '#parent');
+  });
+  paint();
+}
+
+// ---------- Journey home ----------
+const DESTS = [
+  { id: 'paris', name: H.UI.paris, open: true },
+  { id: 'space', open: false },
+  { id: 'body', open: false },
+  { id: 'build', open: false },
+];
+const DEST_ART = {
+  paris: `<rect width="240" height="200" rx="28" fill="#cfeaff"/><circle cx="190" cy="48" r="20" fill="#ffe07a"/><rect y="150" width="240" height="50" fill="#9ad98a"/>${tower(120, 168, 0.48)}`,
+  space: `<rect width="240" height="200" rx="28" fill="#1c2f7c"/>${[[30, 30], [70, 150], [200, 40], [180, 160], [120, 20], [40, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}<circle cx="170" cy="70" r="30" fill="#f3d08a"/><ellipse cx="170" cy="70" rx="52" ry="11" fill="none" stroke="#ffe2a0" stroke-width="6" transform="rotate(-15 170 70)"/><path d="M90 150 q-10-60 20-100 q30 40 20 100z" fill="#fff"/><circle cx="110" cy="100" r="9" fill="#3d7bff"/>`,
+  body: `<rect width="240" height="200" rx="28" fill="#ffe0ea"/><path d="M120 160 C40 110 60 40 105 55 Q120 62 120 78 Q120 62 135 55 C180 40 200 110 120 160Z" fill="#ff5a7a"/><path d="M100 70 q-14 4 -16 20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  build: `<rect width="240" height="200" rx="28" fill="#fff0c2"/><rect y="160" width="240" height="40" fill="#e7b88b"/><path d="M60 160 V40 H190" stroke="#ffb000" stroke-width="12" fill="none"/><path d="M170 40 V95" stroke="#555" stroke-width="3"/><rect x="155" y="95" width="30" height="22" fill="#ff5a4e"/><rect x="30" y="150" width="60" height="14" fill="#ffb000"/>`,
+};
+
+export function home(host) {
+  const look = get().profile.look || DEFAULT_LOOK;
+  host.innerHTML = `
+    <div class="screen home">
+      <header class="bar">
+        <button class="gear" aria-label="פינת ההורים">${GEAR}</button>
+        <h1 class="he">${esc(H.UI.appName)}</h1><span></span>
+      </header>
+      <div class="home-body">
+        <div class="hero"><svg viewBox="-150 -230 300 245"><g transform="translate(-58 0)">${avatar(look, 'smile')}</g><g transform="translate(70 0) scale(.55)">${bag({ type: 'suitcase', color: 'red', size: 'big' })}</g></svg></div>
+        <div class="dest-wrap">
+          <h2 class="he q">${esc(H.UI.whereTo)}</h2>
+          <div class="dests">${DESTS.map(d => `<button class="dest ${d.open ? 'open' : 'locked'}" data-id="${d.id}" ${d.open ? '' : 'aria-disabled="true"'}>
+            <svg viewBox="0 0 240 200">${DEST_ART[d.id]}${d.open ? '' : `<rect width="240" height="200" rx="28" fill="#fff" opacity=".45"/><g transform="translate(120 100) scale(1.6)">${lock()}</g>`}</svg>
+            <span class="he">${esc(d.open ? d.name : H.UI.soon)}</span></button>`).join('')}</div>
+        </div>
+      </div>
+      <p class="gear-hint">לפינת ההורים: לחיצה ארוכה על גלגל השיניים</p>
+    </div>`;
+  holdToOpen($('.gear', host), 1500, () => go('#parent'));
+  $('.gear', host).addEventListener('click', () => { const h = $('.gear-hint', host); h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 2500); });
+  $$('.dest', host).forEach(b => b.addEventListener('click', () => {
+    if (b.classList.contains('open')) { sfx.pop(); line('parisIntro'); go('#paris'); }
+    else { sfx.boop(); anim(b, 'wob'); }
+  }));
+}
+
+// ---------- Paris map ----------
+const STOP_POS = [[170, 560], [330, 600], [480, 515], [640, 575], [800, 500], [955, 565], [1075, 465]];
+export const BUILT = { packing: true };
+
+export function paris(host) {
+  const st = get().stickers;
+  const done = H.PARIS_STOPS.map(s => !!st['paris/' + s.id]);
+  const openIdx = done.findIndex(d => !d);
+  const path = 'M' + STOP_POS.map(p => p.join(' ')).join(' L');
+  host.innerHTML = `
+    <div class="screen map">
+      <header class="bar">
+        <button class="back" aria-label="חֲזָרָה">${BACK}</button>
+        <h1 class="he">${esc(H.UI.paris)}</h1>
+        <div class="stk-count">${done.filter(Boolean).length} / ${H.PARIS_STOPS.length}</div>
+      </header>
+      <div class="stage">
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+          ${parisBackdrop()}
+          <path d="${path}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <path d="${path}" fill="none" stroke="#f0b36a" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round"/>
+          ${H.PARIS_STOPS.map((s, i) => {
+            const [x, y] = STOP_POS[i], isDone = done[i], isOpen = i === openIdx || (openIdx === -1 && false), locked = !isDone && !isOpen;
+            return `<g class="stop ${isDone ? 'done' : ''} ${isOpen ? 'next' : ''} ${locked ? 'locked' : ''}" data-i="${i}" transform="translate(${x} ${y})">
+              <g class="pin">
+                <circle r="54" fill="${isDone ? '#ffd166' : isOpen ? '#fff' : '#e7ecff'}" stroke="${isDone ? '#f0a500' : isOpen ? '#ff5a4e' : '#b8c0e6'}" stroke-width="7"/>
+                <g opacity="${locked ? 0.45 : 1}">${STOP_ICONS[s.id]}</g>
+                ${locked ? `<g transform="translate(34 -34) scale(.8)"><circle r="20" fill="#fff"/>${lock()}</g>` : ''}
+                ${isDone ? `<g transform="translate(36 -36)"><circle r="18" fill="#36b87a"/><path d="M-8 0 l6 6 l10 -12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}
+              </g>
+              <g transform="translate(0 84)"><rect x="-80" y="-24" width="160" height="40" rx="20" fill="#fff" opacity=".92"/><text class="he" y="6" text-anchor="middle" direction="rtl" font-size="24" font-weight="700" fill="#16204a">${esc(s.name)}</text></g>
+            </g>`;
+          }).join('')}
+        </svg>
+      </div>
+    </div>`;
+  const say = makeBubble($('.stage', host));
+  $('.back', host).addEventListener('click', () => go('#home'));
+  $$('.stop', host).forEach(g => g.addEventListener('click', () => {
+    const s = H.PARIS_STOPS[+g.dataset.i];
+    if (g.classList.contains('locked')) { sfx.boop(); anim($('.pin', g), 'wob'); return; }
+    if (!BUILT[s.id]) { sfx.pop(); say(H.UI.soon, true); anim($('.pin', g), 'wob'); return; }
+    sfx.pop(); go('#play/paris/' + s.id);
+  }));
+}
+
+// ---------- Parent corner (for adults: plain Hebrew) ----------
+export function parent(host) {
+  const s = get();
+  host.innerHTML = `
+    <div class="screen parent" dir="rtl">
+      <header class="bar">
+        <button class="back" aria-label="חזרה">${BACK}</button>
+        <h1>פינת ההורים</h1><span></span>
+      </header>
+      <div class="pc">
+        <p class="note">כל מה שכאן נשמר רק במכשיר הזה ולא עולה לשום מקום.</p>
+
+        <section><h2>פרטים</h2>
+          <label>שם הילדה <span class="hint">מופיע בשבחים. אפשר להקליד עם ניקוד.</span><input id="pc-name" type="text" value="${esc(s.profile.name)}" autocomplete="off"></label>
+          <label>עיר הבית <span class="hint">לא חובה. ישמש במכתב בסוף המסע.</span><input id="pc-home" type="text" value="${esc(s.profile.home)}" autocomplete="off"></label>
+          <button class="btn" id="pc-look">לשנות את הדמות</button>
+        </section>
+
+        <section><h2>ההקלטות שלכם</h2>
+          <p class="hint">כל שורה שתוקלט תחליף את הקול של המכשיר. מומלץ להקליט בשקט, קרוב למכשיר.</p>
+          <ul class="recs">${H.LINES.map(l => `<li data-k="${l.key}"><span class="he txt">${esc(l.text)}</span>
+            <span class="ctl"><button class="btn rec">● הקלטה</button><button class="btn play" hidden>▶</button><button class="btn del" hidden>✕</button></span></li>`).join('')}</ul>
+        </section>
+
+        <section><h2>רמות</h2>
+          <p class="hint">הרמות משתנות לבד לפי ההצלחות. כאן אפשר לכוון ידנית.</p>
+          ${['reading', 'math'].map(k => `<div class="lv" data-k="${k}"><span>${k === 'reading' ? 'קריאה' : 'חשבון'}</span>${[1, 2, 3].map(n => `<button class="btn seg ${s.levels[k] === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>`).join('')}
+        </section>
+
+        <section><h2>מדבקות</h2>
+          <div class="stks">${H.PARIS_STOPS.map(p => s.stickers['paris/' + p.id] ? sticker(p.id, 64) : '').join('') || '<p class="hint">עוד אין מדבקות.</p>'}</div>
+          <button class="btn danger" id="pc-reset">איפוס כל ההתקדמות</button>
+        </section>
+      </div>
+    </div>`;
+  $('.back', host).addEventListener('click', () => go('#home'));
+  $('#pc-name', host).addEventListener('input', e => update(st => { st.profile.name = e.target.value.trim(); }));
+  $('#pc-home', host).addEventListener('input', e => update(st => { st.profile.home = e.target.value.trim(); }));
+  $('#pc-look', host).addEventListener('click', () => go('#dress'));
+  $$('.lv', host).forEach(row => row.addEventListener('click', e => {
+    const b = e.target.closest('.seg'); if (!b) return;
+    update(st => { st.levels[row.dataset.k] = +b.dataset.n; st.streak[row.dataset.k] = 0; });
+    $$('.seg', row).forEach(x => x.classList.toggle('on', x === b));
+  }));
+  const rb = $('#pc-reset', host); let armed = false;
+  rb.addEventListener('click', () => {
+    if (!armed) { armed = true; rb.textContent = 'בטוח? לחיצה נוספת תמחק את ההתקדמות'; setTimeout(() => { armed = false; rb.textContent = 'איפוס כל ההתקדמות'; }, 4000); return; }
+    const keep = get().profile; reset(); update(st => { st.profile = keep; }); go('#home');
+  });
+  setupRecordings(host);
+}
+
+async function setupRecordings(host) {
+  const have = new Set(await recKeys());
+  const mark = li => {
+    const k = li.dataset.k, has = have.has(k);
+    $('.play', li).hidden = !has; $('.del', li).hidden = !has; li.classList.toggle('has', has);
+  };
+  $$('.recs li', host).forEach(mark);
+  let rec = null, chunks = [], recLi = null, stream = null;
+  const stopRec = () => { try { rec?.stop(); } catch {} };
+  host.addEventListener('click', async e => {
+    const li = e.target.closest('.recs li'); if (!li) return;
+    const k = li.dataset.k;
+    if (e.target.closest('.play')) { const b = await getRec(k); if (b) new Audio(URL.createObjectURL(b)).play().catch(() => {}); return; }
+    if (e.target.closest('.del')) { await delRec(k); have.delete(k); mark(li); return; }
+    if (!e.target.closest('.rec')) return;
+    if (rec && recLi === li) { stopRec(); return; }
+    if (rec) return;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch { alertBox(host, 'אין גישה למיקרופון. אפשר לאשר גישה בהגדרות של הדפדפן.'); return; }
+    const type = ['audio/mp4', 'audio/webm', ''].find(t => !t || (window.MediaRecorder && MediaRecorder.isTypeSupported?.(t)));
+    rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); chunks = []; recLi = li;
+    rec.ondataavailable = ev => ev.data.size && chunks.push(ev.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
+      await putRec(k, blob); have.add(k);
+      $('.rec', li).textContent = '● הקלטה'; li.classList.remove('live'); mark(li);
+      rec = null; recLi = null;
+    };
+    rec.start(); li.classList.add('live'); $('.rec', li).textContent = '■ עצירה';
+  });
+}
+
+function alertBox(host, msg) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; host.append(d);
+  setTimeout(() => d.remove(), 4000);
+}
+export { tts };

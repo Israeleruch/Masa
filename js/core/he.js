@@ -1,0 +1,102 @@
+// Hebrew text with full niqqud. Every phrase the app shows to the child lives here,
+// stored as ready-made forms, so code never glues prefixes onto words by itself.
+
+export const UI = {
+  appName: 'מַסָּע',
+  whereTo: 'לְאָן נוֹסְעִים?',
+  paris: 'פָּרִיז',
+  done: 'סִיַּמְתִּי',
+  retry: 'בּוֹאִי נְנַסֶּה שׁוּב',
+  countAgain: 'בּוֹאִי נִסְפֹּר שׁוּב',
+  needIt: 'אֶת זֶה צָרִיךְ! קַר שָׁם.',
+  sticker: 'קִבַּלְתְּ מַדְבֵּקָה!',
+  next: 'הַלְאָה',
+  again: 'עוֹד פַּעַם',
+  soon: 'בְּקָרוֹב',
+  howYouLook: 'אֵיךְ אַתְּ נִרְאֵית?',
+  ready: 'מוּכָנָה!',
+};
+
+export const PRAISE = ['כָּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצֻיָּן!', 'אַלּוּפָה!', 'נֶהְדָּר!'];
+
+// Lines a parent can record. Until a recording exists, the device voice reads the text.
+export const LINES = [
+  { key: 'welcome', text: 'שָׁלוֹם! מוּכָנָה לְטִיּוּל?' },
+  { key: 'parisIntro', text: 'טָסִים לְפָּרִיז!' },
+  { key: 'packIntro', text: 'אוֹרְזִים! קִרְאִי מָה לָשִׂים, וְאֵיפֹה.' },
+  { key: 'praise0', text: PRAISE[0] },
+  { key: 'praise1', text: PRAISE[1] },
+  { key: 'praise2', text: PRAISE[2] },
+  { key: 'praise3', text: PRAISE[3] },
+  { key: 'praise4', text: PRAISE[4] },
+  { key: 'retry', text: UI.retry },
+  { key: 'countAgain', text: UI.countAgain },
+  { key: 'needIt', text: UI.needIt },
+  { key: 'packDone', text: 'הַמִּזְוָדוֹת מוּכָנוֹת!' },
+  { key: 'sticker', text: UI.sticker },
+  { key: 'pretty', text: 'אֵיזֶה יֹפִי!' },
+  { key: 'bye', text: 'לְהִתְרָאוֹת! נִפָּגֵשׁ מָחָר.' },
+];
+export const lineText = k => (LINES.find(l => l.key === k) || {}).text || '';
+
+// Paris stops, in story order.
+export const PARIS_STOPS = [
+  { id: 'packing', name: 'אוֹרְזִים' },
+  { id: 'flight', name: 'טִיסָה' },
+  { id: 'arriving', name: 'מַגִּיעִים' },
+  { id: 'bakery', name: 'הַמַּאֲפִיָּה' },
+  { id: 'museum', name: 'הַמּוּזֵיאוֹן' },
+  { id: 'tower', name: 'מִגְדַּל אַיְפֶל' },
+  { id: 'letter', name: 'מִכְתָּב לְאִמָּא' },
+];
+
+// ---------- Packing ----------
+export const PUT = 'שִׂימִי';
+export const ET = 'אֶת';
+export const AND_ET = 'וְאֶת';
+
+// Bags: gender decides the adjective forms.
+export const BAG_TYPES = {
+  bag:      { g: 'm', def: 'הַתִּיק',     inDef: 'בַּתִּיק' },
+  suitcase: { g: 'f', def: 'הַמִּזְוָדָה', inDef: 'בַּמִּזְוָדָה' },
+  backpack: { g: 'm', def: 'הַתַּרְמִיל',  inDef: 'בַּתַּרְמִיל' },
+};
+
+export const COLORS = {
+  red:    { m: 'הָאָדֹם', f: 'הָאֲדֻמָּה', hex: '#ff5a4e', dark: '#c93c33' },
+  blue:   { m: 'הַכָּחֹל', f: 'הַכְּחֻלָּה', hex: '#3d7bff', dark: '#2756c4' },
+  yellow: { m: 'הַצָּהֹב', f: 'הַצְּהֻבָּה', hex: '#ffc531', dark: '#d99a12' },
+  green:  { m: 'הַיָּרֹק', f: 'הַיְּרֻקָּה', hex: '#36b87a', dark: '#228a58' },
+};
+
+export const SIZES = {
+  big:   { m: 'הַגָּדוֹל', f: 'הַגְּדוֹלָה' },
+  small: { m: 'הַקָּטָן', f: 'הַקְּטַנָּה' },
+};
+
+// Items to pack. def = with the article; name = shown on a label after a miss.
+export const ITEMS = {
+  hat:      { def: 'הַכּוֹבַע',    name: 'כּוֹבַע' },
+  scarf:    { def: 'הַצָּעִיף',    name: 'צָעִיף' },
+  coat:     { def: 'הַמְּעִיל',    name: 'מְעִיל' },
+  gloves:   { def: 'הַכְּפָפוֹת',  name: 'כְּפָפוֹת' },
+  boots:    { def: 'הַמַּגָּפַיִם', name: 'מַגָּפַיִם' },
+  sweater:  { def: 'הַסְּוֶדֶר',   name: 'סְוֶדֶר' },
+  passport: { def: 'הַדַּרְכּוֹן',  name: 'דַּרְכּוֹן' },
+  shirt:    { def: 'הַחֻלְצָה',   name: 'חֻלְצָה', plural: 'חֻלְצוֹת' },
+  swimsuit: { def: 'בֶּגֶד הַיָּם', name: 'בֶּגֶד יָם' },
+  sandals:  { def: 'הַסַּנְדָּלִים', name: 'סַנְדָּלִים' },
+};
+export const WINTER = ['hat', 'scarf', 'coat', 'gloves', 'boots', 'sweater', 'passport'];
+export const SUMMER = ['swimsuit', 'sandals'];
+
+export const WINTER_Q = ['בַּחֹרֶף', 'קַר.', 'מָה', 'לֹא', 'צָרִיךְ?', 'שִׂימִי', 'בָּאָרוֹן.'];
+export const CLOSET = 'הָאָרוֹן';
+
+// Phrase for a bag: noun, color, and (when asked) size, all agreeing in gender.
+export function bagWords(bag, withSize, prefixed = true) {
+  const t = BAG_TYPES[bag.type];
+  const w = [prefixed ? t.inDef : t.def, COLORS[bag.color][t.g]];
+  if (withSize) w.push(SIZES[bag.size][t.g]);
+  return w;
+}
