@@ -155,7 +155,7 @@ export function play(host, { onDone, onExit }) {
     const div = document.createElement('div');
     div.className = 'easel';
     div.innerHTML = `<div class="frame"><canvas width="640" height="480"></canvas></div>
-      <div class="pal">${cols.map((c, i) => `<button class="pc ${i ? '' : 'on'}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+      <div class="pal">${cols.map((c, i) => `<button class="pcol ${i ? '' : 'on'}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
       <button class="big he hang">${esc(T.hang)}</button>`;
     stage.append(div);
     const cv = $('canvas', div), cx = cv.getContext('2d');
@@ -166,7 +166,7 @@ export function play(host, { onDone, onExit }) {
     cv.addEventListener('pointermove', e => { if (!last) return; const p = pt(e); cx.strokeStyle = col; cx.lineWidth = 14; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(last.x, last.y); cx.lineTo(p.x, p.y); cx.stroke(); last = p; drew = true; });
     ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { last = null; }));
     const dot = p => { cx.fillStyle = col; cx.beginPath(); cx.arc(p.x, p.y, 7, 0, 7); cx.fill(); drew = true; };
-    $('.pal', div).addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b) return; col = b.dataset.c; $$('.pc', div).forEach(x => x.classList.toggle('on', x === b)); });
+    $('.pal', div).addEventListener('click', e => { const b = e.target.closest('.pcol'); if (!b) return; col = b.dataset.c; $$('.pcol', div).forEach(x => x.classList.toggle('on', x === b)); });
     $('.hang', div).addEventListener('click', async () => {
       if (!drew) { anim(cv, 'wob'); return; }
       await putArt('museum-' + Date.now(), { type: 'painting', png: cv.toDataURL('image/png'), at: new Date().toLocaleDateString('he-IL') });

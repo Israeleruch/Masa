@@ -1,10 +1,12 @@
 // Offline support: keeps the app working without internet once it has loaded.
 // Bump VERSION whenever files change, so the iPad picks up the new version.
-const VERSION = 'masa-v4';
+const VERSION = 'masa-v5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/screens.js', 'js/core/he.js', 'js/core/store.js', 'js/core/audio.js', 'js/core/level.js', 'js/core/ui.js',
-  'js/art/draw.js', 'js/modules/paris/packing.js',
+  'js/art/draw.js', 'js/core/game.js',
+  'js/modules/paris/packing.js', 'js/modules/paris/flight.js', 'js/modules/paris/arriving.js', 'js/modules/paris/bakery.js',
+  'js/modules/paris/museum.js', 'js/modules/paris/tower.js', 'js/modules/paris/letter.js',
   'fonts/rubik-hebrew-500-normal.woff2', 'fonts/rubik-hebrew-700-normal.woff2', 'fonts/rubik-hebrew-800-normal.woff2',
   'fonts/rubik-latin-500-normal.woff2', 'fonts/rubik-latin-700-normal.woff2', 'fonts/rubik-latin-800-normal.woff2',
   'fonts/noto-sans-hebrew-hebrew-600-normal.woff2', 'fonts/noto-sans-hebrew-hebrew-700-normal.woff2', 'fonts/noto-sans-hebrew-latin-700-normal.woff2',

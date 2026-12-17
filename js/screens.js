@@ -2,7 +2,7 @@
 import * as H from './core/he.js';
 import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBackdrop, STOP_ICONS, lock, sticker, tower, bag } from './art/draw.js';
 import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
-import { get, update, reset, putRec, getRec, delRec, recKeys } from './core/store.js';
+import { get, update, reset, putRec, getRec, delRec, recKeys, allArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
 
 const go = h => { location.hash = h; };
@@ -172,6 +172,10 @@ export function parent(host) {
           ${['reading', 'math'].map(k => `<div class="lv" data-k="${k}"><span>${k === 'reading' ? 'קריאה' : 'חשבון'}</span>${[1, 2, 3].map(n => `<button class="btn seg ${s.levels[k] === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>`).join('')}
         </section>
 
+        <section><h2>הציורים והמכתבים שלה</h2>
+          <div class="gallery"><p class="hint">עוד אין.</p></div>
+        </section>
+
         <section><h2>מדבקות</h2>
           <div class="stks">${H.PARIS_STOPS.map(p => s.stickers['paris/' + p.id] ? sticker(p.id, 64) : '').join('') || '<p class="hint">עוד אין מדבקות.</p>'}</div>
           <label class="tog"><input type="checkbox" id="pc-unlock" ${s.unlockAll ? 'checked' : ''}> לפתוח את כל התחנות (לבדיקה)</label>
@@ -195,6 +199,12 @@ export function parent(host) {
     const keep = get().profile; reset(); update(st => { st.profile = keep; }); go('#home');
   });
   setupRecordings(host);
+  allArt().then(items => {
+    if (!items.length) return;
+    $('.gallery', host).innerHTML = items.slice().reverse().map(({ value: v }) => `<figure class="art-item">
+      ${v.png ? `<img src="${v.png}" alt="">` : ''}${v.text ? `<p class="he" dir="rtl">${esc(v.text)}</p>` : ''}
+      <figcaption>${v.type === 'letter' ? 'מכתב' : 'ציור'} · ${esc(v.at || '')}</figcaption></figure>`).join('');
+  });
 }
 
 async function setupRecordings(host) {

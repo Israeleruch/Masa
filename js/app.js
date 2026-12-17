@@ -18,6 +18,8 @@ async function route() {
   let h = location.hash.slice(1) || 'home';
   if (!get().profile.look && h !== 'parent') h = 'dress';
   host.className = '';
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+  try { speechSynthesis.cancel(); } catch {}
   window.scrollTo(0, 0);
   if (h === 'dress') return dress(host);
   if (h === 'paris') return paris(host);
