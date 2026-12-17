@@ -41,7 +41,7 @@ export function card(host) {
 
 // Speech bubble over the stage.
 export function bubble(host) {
-  const b = document.createElement('div'); b.className = 'bub'; host.append(b);
+  const b = document.createElement('div'); b.className = 'bub'; b.dir = 'auto'; host.append(b);
   let t = 0;
   return (text, soft, ms = 1700) => {
     clearTimeout(t); b.textContent = text; b.classList.toggle('soft', !!soft); b.classList.add('show');

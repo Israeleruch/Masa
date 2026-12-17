@@ -99,7 +99,7 @@ export function home(host) {
 
 // ---------- Paris map ----------
 const STOP_POS = [[170, 560], [330, 600], [480, 515], [640, 575], [800, 500], [955, 565], [1075, 465]];
-export const BUILT = { packing: true };
+export const BUILT = { packing: true, flight: true, arriving: true, bakery: true, museum: true, tower: true, letter: true };
 
 export function paris(host) {
   const st = get().stickers;

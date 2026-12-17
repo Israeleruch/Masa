@@ -60,6 +60,26 @@ svg{display:block}
 .donebtn{position:absolute;bottom:18px;left:18px;background:var(--mint);color:#0c2a3a;font-size:30px;padding:10px 30px;border-radius:999px;box-shadow:0 6px 0 #2cae8d;animation:in .4s cubic-bezier(.34,1.56,.64,1)}
 .donebtn:active{transform:translateY(4px);box-shadow:0 2px 0 #2cae8d}
 
+/* Choice buttons over the stage */
+.choices{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:16px;z-index:3;animation:in .4s cubic-bezier(.34,1.56,.64,1)}
+.choice{min-width:84px;height:84px;padding:0 22px;border-radius:999px;background:#fff;font-size:40px;box-shadow:0 6px 0 rgba(22,32,74,.2)}
+.choice:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(22,32,74,.2)}
+.choice.right{background:var(--mint)}
+.choice.wob{animation:wob .5s}
+.choices.words .choice{font-size:30px}
+.seat,.paint,.place,.door,.piece{cursor:pointer}
+.seat.wob,.piece.wob{animation:wob .5s;transform-box:fill-box;transform-origin:50% 50%}
+
+/* Story pages */
+.turn{position:absolute;bottom:18px;width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 0 rgba(22,32,74,.2);z-index:3;color:var(--ink)}
+.turn.next{left:18px;background:var(--sun);animation:float 1.6s ease-in-out infinite alternate}
+.turn.prev{right:18px;width:56px;height:56px;bottom:28px;opacity:.85}
+.turn[hidden]{display:none}
+.thumb{cursor:pointer;transform-box:fill-box;transform-origin:50% 50%}
+.thumb.wob{animation:wob .5s}
+.pic.in{animation:fade .4s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
 /* Draggables and targets */
 .item{cursor:grab}
 .item.lift .art{filter:drop-shadow(0 12px 8px rgba(0,0,0,.2))}

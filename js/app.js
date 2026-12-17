@@ -6,6 +6,12 @@ import { line } from './core/audio.js';
 const host = document.getElementById('app');
 const GAMES = {
   'paris/packing': () => import('./modules/paris/packing.js'),
+  'paris/flight': () => import('./modules/paris/flight.js'),
+  'paris/arriving': () => import('./modules/paris/arriving.js'),
+  'paris/bakery': () => import('./modules/paris/bakery.js'),
+  'paris/museum': () => import('./modules/paris/museum.js'),
+  'paris/tower': () => import('./modules/paris/tower.js'),
+  'paris/letter': () => import('./modules/paris/letter.js'),
 };
 
 async function route() {

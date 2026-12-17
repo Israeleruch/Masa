@@ -153,6 +153,34 @@ const ITEM_ART = {
 };
 export const item = key => `<g class="art">${ITEM_ART[key]()}</g>`;
 
+// ---------- Pastries (centered, about 120 wide) ----------
+export function pastry(kind) {
+  if (kind === 'croissant') {
+    const segs = [[-62, 10, 13], [-32, 15, 18], [0, 19, 22], [32, 15, 18], [62, 10, 13]];
+    return segs.map(([a, rx, ry]) => {
+      const r = a * Math.PI / 180, x = 46 * Math.sin(r), y = 26 - 46 * Math.cos(r) + Math.abs(a) * 0.35;
+      return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#f0a54a" stroke="#c97a22" stroke-width="3"/>`;
+    }).join('') + `<path d="M-10 -24 Q0 -30 10 -24" stroke="#ffd28a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  }
+  if (kind === 'baguette') {
+    return `<g transform="rotate(-14)"><rect x="-70" y="-15" width="140" height="30" rx="15" fill="#e3a35a"/><rect x="-70" y="2" width="140" height="13" rx="6.5" fill="#c9843d" opacity=".55"/>
+      ${[-44, -16, 12, 40].map(x => `<path d="M${x - 8} -8 l16 9" stroke="#ffd9a0" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`;
+  }
+  if (kind === 'cookie') {
+    return `<circle r="32" fill="#e0a35a"/><circle r="32" fill="none" stroke="#c4843f" stroke-width="4"/>${[[-12, -10], [10, -14], [14, 8], [-6, 12], [-18, 6], [2, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#5b3a29"/>`).join('')}`;
+  }
+  return `<path d="M-40 6 V30 Q0 42 40 30 V6Z" fill="#f3d6b8"/><ellipse cy="6" rx="40" ry="12" fill="#ff9fc0"/>
+    <path d="M-40 6 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q4 10 8 0" fill="#ff9fc0"/><circle cy="-8" r="9" fill="#e8324f"/><path d="M0 -16 q4 -10 10 -12" stroke="#36b87a" stroke-width="3" fill="none"/>`;
+}
+
+// Coins: generic, marked 1 or 2.
+export function coin(v) {
+  const r = v === 2 ? 30 : 24;
+  return `<circle r="${r}" fill="${v === 2 ? '#e6e9f5' : '#ffc531'}" stroke="${v === 2 ? '#a9b0cc' : '#d99a12'}" stroke-width="5"/>
+    ${v === 2 ? '<circle r="20" fill="#ffd166" stroke="#d99a12" stroke-width="3"/>' : ''}
+    <text y="${v === 2 ? 9 : 8}" text-anchor="middle" font-size="${v === 2 ? 26 : 24}" font-weight="800" fill="#7a4a00" font-family="Rubik, sans-serif">${v}</text>`;
+}
+
 // ---------- Scenes ----------
 export function bedroom(w = 1200, h = 720) {
   // Wall and floor reach far past the frame, so any screen shape is filled.
