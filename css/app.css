@@ -68,6 +68,8 @@ svg{display:block}
 .choice.wob{animation:wob .5s}
 .choices.words .choice{font-size:30px}
 .seat,.paint,.place,.door,.piece{cursor:pointer}
+.place.pop{animation:pop .5s;transform-box:fill-box;transform-origin:50% 50%}
+.stack.wob{animation:wob .5s;transform-box:fill-box;transform-origin:50% 100%}
 .seat.wob,.piece.wob{animation:wob .5s;transform-box:fill-box;transform-origin:50% 50%}
 
 /* Story pages */
