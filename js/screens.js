@@ -4,6 +4,7 @@ import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBa
 import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
 import { get, update, reset, putRec, getRec, delRec, recKeys, allArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
+import { factFor, showFact, seenFacts } from './core/facts.js';
 
 const go = h => { location.hash = h; };
 const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`;
@@ -111,7 +112,7 @@ export function paris(host) {
       <header class="bar">
         <button class="back" aria-label="חֲזָרָה">${BACK}</button>
         <h1 class="he">${esc(H.UI.paris)}</h1>
-        <div class="stk-count">${done.filter(Boolean).length} / ${H.PARIS_STOPS.length}</div>
+        <button class="stk-count passport-btn" aria-label="דַּרְכּוֹן"><svg width="24" height="28" viewBox="0 0 24 28"><rect x="2" y="1" width="20" height="26" rx="3" fill="#1f3f8f"/><circle cx="12" cy="12" r="5" fill="none" stroke="#ffd166" stroke-width="2"/></svg><span>${done.filter(Boolean).length} / ${H.PARIS_STOPS.length}</span></button>
       </header>
       <div class="stage">
         <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
@@ -135,12 +136,34 @@ export function paris(host) {
     </div>`;
   const say = makeBubble($('.stage', host));
   $('.back', host).addEventListener('click', () => go('#home'));
+  $('.passport-btn', host).addEventListener('click', () => passport(done));
   $$('.stop', host).forEach(g => g.addEventListener('click', () => {
     const s = H.PARIS_STOPS[+g.dataset.i];
     if (g.classList.contains('locked')) { sfx.boop(); anim($('.pin', g), 'wob'); return; }
     if (!BUILT[s.id]) { sfx.pop(); say(H.UI.soon, true); anim($('.pin', g), 'wob'); return; }
     sfx.pop(); go('#play/paris/' + s.id);
   }));
+}
+
+// The passport: her stickers, and the cards she can reread.
+function passport(done) {
+  const seen = new Set(seenFacts());
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  o.innerHTML = `<div class="passport"><h2 class="he">${esc(H.UI.paris)}</h2>
+    <div class="pp-grid">${H.PARIS_STOPS.map((st, i) => `<button class="pp ${done[i] ? 'got' : ''}" data-k="paris/${st.id}" ${seen.has('paris/' + st.id) ? '' : 'disabled'}>
+      ${done[i] ? sticker(st.id, 96) : `<svg viewBox="-60 -60 120 120" width="96" height="96"><circle r="54" fill="#eef1ff" stroke="#d7dcf2" stroke-width="4" stroke-dasharray="8 8"/><g opacity=".35" transform="scale(1.2)">${STOP_ICONS[st.id]}</g></svg>`}
+      <span class="he">${esc(st.name)}</span></button>`).join('')}</div>
+    <button class="big he close">${esc(H.UI.next)}</button></div>`;
+  document.body.append(o); sfx.pop();
+  $('.close', o).addEventListener('click', () => o.remove());
+  o.addEventListener('click', async e => {
+    const b = e.target.closest('.pp'); if (!b || b.disabled) return;
+    const f = factFor(b.dataset.k); if (!f) return;
+    o.style.display = 'none';
+    for (const one of Array.isArray(f) ? f : [f]) await showFact(one);
+    o.style.display = '';
+  });
 }
 
 // ---------- Parent corner (for adults: plain Hebrew) ----------

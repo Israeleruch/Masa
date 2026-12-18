@@ -115,6 +115,28 @@ svg{display:block}
 .key.pressed,.wchip.pressed{animation:pop .25s}
 @keyframes blink{50%{opacity:0}}
 
+/* Fact cards, recall questions, passport */
+.fact,.passport{background:#fff;border-radius:36px;padding:22px 30px 26px;text-align:center;width:min(720px,100%);display:grid;justify-items:center;gap:10px;position:relative;animation:in .5s cubic-bezier(.34,1.56,.64,1);max-height:100%;overflow:auto}
+.fact h2,.passport h2{margin:0;font-size:clamp(28px,4vh,38px);color:var(--blue)}
+.fact .pics{display:flex;gap:16px;justify-content:center}
+.fact .pics svg{border-radius:22px;width:clamp(100px,18vh,150px);height:auto}
+.fact .sent{margin:0;font-size:clamp(26px,4vh,40px);line-height:1.7}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.opt{background:#f4f6ff;border-radius:24px;padding:10px 10px 8px;display:grid;justify-items:center;gap:4px;box-shadow:0 5px 0 rgba(22,32,74,.15);min-width:130px}
+.opt svg{width:clamp(80px,14vh,110px);height:auto;border-radius:18px}
+.opt span{font-size:clamp(20px,3vh,28px)}
+.opt.wo{padding:18px 26px}.opt.wo span{font-size:clamp(28px,4.4vh,40px)}
+.opt.right{background:var(--mint)}
+.opt.wob{animation:wob .5s}
+.opt.glow{box-shadow:0 0 0 5px var(--sun),0 5px 0 rgba(22,32,74,.15);animation:pulse-pin 1s ease-in-out infinite alternate}
+.fact .bub{top:-24px}
+.passport-btn{display:flex;align-items:center;gap:8px;min-height:48px}
+.pp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+.pp{display:grid;justify-items:center;gap:2px;background:#f4f6ff;border-radius:20px;padding:8px}
+.pp span{font-size:16px}
+.pp:disabled{opacity:.6;cursor:default}
+.pp.got:not(:disabled){box-shadow:0 0 0 3px var(--sun)}
+
 /* Draggables and targets */
 .item{cursor:grab}
 .item.lift .art{filter:drop-shadow(0 12px 8px rgba(0,0,0,.2))}

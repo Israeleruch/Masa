@@ -10,6 +10,7 @@ import { $, $$, esc, card as makeCard, bubble as makeBubble, burst, label, dragg
 import { sfx, line } from '../../core/audio.js';
 import { level, record, seen, weight, pick, shuffle, weightedPick, rand } from '../../core/level.js';
 import { get } from '../../core/store.js';
+import { endWithFact } from '../../core/game.js';
 
 const BAG_Y = 682, ITEM_Y = 404, CLOSET = { x: 128, y: BAG_Y };
 const TYPES = Object.keys(H.BAG_TYPES), COLORS = Object.keys(H.COLORS);
@@ -245,7 +246,7 @@ export function play(host, { onDone, onExit }) {
 
   function finish() {
     line('packDone');
-    rewardOverlay({ art: sticker('packing', 170), title: 'הַמִּזְוָדוֹת מוּכָנוֹת!', sub: H.UI.sticker, button: H.UI.next, onClose: onDone });
+    endWithFact('paris/packing', 'packing', 'הַמִּזְוָדוֹת מוּכָנוֹת!', onDone);
   }
 
   line('packIntro');

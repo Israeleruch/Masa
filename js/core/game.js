@@ -5,6 +5,14 @@ import { record } from './level.js';
 import { get } from './store.js';
 import { PRAISE, UI } from './he.js';
 import { sticker } from '../art/draw.js';
+import { factFor, showFact, markSeen } from './facts.js';
+
+// End of a game: its "did you know?" card, then the sticker.
+export async function endWithFact(key, stopId, title, onDone) {
+  const f = factFor(key);
+  if (f && !Array.isArray(f)) { await showFact(f); markSeen(key); }
+  rewardOverlay({ art: sticker(stopId, 170), title, sub: UI.sticker, button: UI.next, onClose: onDone });
+}
 
 const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 
@@ -48,9 +56,7 @@ export function shell(host, { title, rounds, onExit, bg = '', layers = [], stage
     miss(voice = 'retry', text = UI.retry) {
       sfx.boop(); g.say(text, true); line(voice, text); g.crd?.unlockAudio();
     },
-    finish(stopId, title, onDone) {
-      rewardOverlay({ art: sticker(stopId, 170), title, sub: UI.sticker, button: UI.next, onClose: onDone });
-    },
+    finish(stopId, title, onDone, mod = 'paris') { endWithFact(`${mod}/${stopId}`, stopId, title, onDone); },
   };
   return g;
 }

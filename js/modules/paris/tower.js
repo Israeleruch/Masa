@@ -3,9 +3,11 @@
 import { avatar, DEFAULT_LOOK, tower, pastry } from '../../art/draw.js';
 import { $, $$, esc, glide, anim, wait, burst, label } from '../../core/ui.js';
 import { sfx, line } from '../../core/audio.js';
-import { level, pick, shuffle, rand } from '../../core/level.js';
+import { level, pick, shuffle, rand, record } from '../../core/level.js';
 import { get } from '../../core/store.js';
 import { shell } from '../../core/game.js';
+import { showFact, askFact, markSeen, markAsked } from '../../core/facts.js';
+import { TOWER_FACTS } from './facts.js';
 
 const T = {
   title: 'מִגְדַּל אַיְפֶל',
@@ -14,6 +16,7 @@ const T = {
   find: ['מִצְאִי', 'אֶת'],
   lookout: 'הַתַּצְפִּית',
   done: 'רָאִית אֶת כָּל פָּרִיז!',
+  remember: 'מָה לָמַדְנוּ?',
 };
 const PLACES = {
   bakery: { def: 'הַמַּאֲפִיָּה.', name: 'מַאֲפִיָּה' },
@@ -52,8 +55,7 @@ export function play(host, { onDone, onExit }) {
   const n = lv === 1 ? 3 : lv === 2 ? 4 : 5, max = lv === 3 ? 20 : 10;
   const nums = shuffle(Array.from({ length: max }, (_, i) => i + 1)).slice(0, n);
   const order = [...nums].sort((a, b) => b - a);          // biggest goes first, at the bottom
-  const finds = shuffle(Object.keys(PLACES)).slice(0, 3);
-  const g = shell(host, { title: T.title, rounds: 1 + finds.length, onExit, layers: ['scene', 'stack', 'pieces', 'me'] });
+  const g = shell(host, { title: T.title, rounds: 1 + TOWER_FACTS.length, onExit, layers: ['scene', 'stack', 'pieces', 'me'] });
   const { svg, L, crd } = g;
   const sky = `<rect x="-700" y="-500" width="2600" height="1800" fill="#cfeaff"/><circle cx="1050" cy="100" r="46" fill="#ffe07a"/>
     <rect x="-700" y="${BASE}" width="2600" height="700" fill="#9ad98a"/><rect x="420" y="${BASE - 6}" width="360" height="12" rx="6" fill="#c9b08a"/>`;
@@ -108,28 +110,21 @@ export function play(host, { onDone, onExit }) {
     await wait(300);
     L('stack').innerHTML = ''; L('me').innerHTML = ''; L('pieces').innerHTML = '';
     L('scene').innerHTML = city() + `<g transform="translate(600 60)"><rect x="-120" y="-30" width="240" height="56" rx="12" fill="#fff"/><text class="he" y="12" text-anchor="middle" direction="rtl" font-size="32" font-weight="800" fill="#16204a">${T.lookout}</text></g>`;
-    find(0);
+    crd.set([T.lookout]);
+    facts();
   }
 
-  function find(i) {
-    misses = 0; busy = false; g.dots(1 + i);
-    const want = finds[i];
-    crd.set([...T.find, PLACES[want].def]);
-    const handler = async e => {
-      const pl = e.target.closest('.place'); if (!pl || busy) return;
-      const p = pl.dataset.p;
-      if (p === want) {
-        busy = true; svg.removeEventListener('click', handler);
-        anim(pl, 'pop'); burst(L('fxL'), ...placeXY(p));
-        await g.win(1 + i, 'reading', misses, { x: placeXY(p)[0], y: placeXY(p)[1] });
-        if (i + 1 < finds.length) find(i + 1);
-        else g.finish('tower', T.done, onDone);
-      } else {
-        misses++; label(L('lblL'), ...placeXY(p), PLACES[p].name); g.miss();
-        if (misses >= 2) crd.hint(2);
-      }
-    };
-    svg.addEventListener('click', handler);
+  // All three facts first, then the questions in a new order, so she remembers rather than repeats.
+  async function facts() {
+    for (const f of TOWER_FACTS) await showFact(f);
+    const order = shuffle(TOWER_FACTS.map((_, i) => i));
+    for (let i = 0; i < order.length; i++) {
+      g.dots(1 + i);
+      const m = await askFact(TOWER_FACTS[order[i]], { title: T.remember });
+      record('reading', { firstTry: m === 0, misses: m });
+      $$('.dots i', g.host)[1 + i]?.classList.add('on');
+    }
+    markAsked('paris/tower'); markSeen('paris/tower');
+    g.finish('tower', T.done, onDone);
   }
-  const placeXY = p => ({ bakery: [330, 520], museum: [980, 380], river: [520, 420], hotel: [760, 160] }[p]);
 }

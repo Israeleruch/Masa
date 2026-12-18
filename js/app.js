@@ -2,6 +2,8 @@
 import { dress, home, paris, parent } from './screens.js';
 import { get, update } from './core/store.js';
 import { line } from './core/audio.js';
+import { factFor, askFact, pendingFact, markAsked } from './core/facts.js';
+import './modules/paris/facts.js';
 
 const host = document.getElementById('app');
 const GAMES = {
@@ -28,6 +30,14 @@ async function route() {
     const key = h.slice(5), load = GAMES[key];
     if (!load) { location.hash = '#paris'; return; }
     const mod = await load();
+    // Spaced recall: one question about the card from an earlier game.
+    const p = pendingFact(key);
+    if (p) {
+      host.innerHTML = '<div class="screen recall"></div>';
+      await askFact(factFor(p));
+      markAsked(p);
+      if (location.hash.slice(1) !== h) return;
+    }
     return mod.play(host, {
       onDone: () => { update(s => { s.stickers[key] = true; }); location.hash = '#paris'; },
       onExit: () => { location.hash = '#paris'; },
