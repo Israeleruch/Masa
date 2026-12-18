@@ -10,8 +10,9 @@ import { factFor, showFact, markSeen } from './facts.js';
 // End of a game: its "did you know?" card, then the sticker.
 export async function endWithFact(key, stopId, title, onDone) {
   const f = factFor(key);
-  if (f && !Array.isArray(f)) { await showFact(f); markSeen(key); }
-  rewardOverlay({ art: sticker(stopId, 170), title, sub: UI.sticker, button: UI.next, onClose: onDone });
+  if (f && !Array.isArray(f)) { await showFact(f, { key }); markSeen(key); }
+  const voice = (stopId === 'packing' ? 'pack' : stopId) + 'Done';
+  rewardOverlay({ art: sticker(stopId, 170), title, sub: UI.sticker, button: UI.next, onClose: onDone, voice });
 }
 
 const BACK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;

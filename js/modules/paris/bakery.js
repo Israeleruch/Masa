@@ -3,7 +3,7 @@
 // purchase is shown, prices start as coin pictures, and change is something she watches happen.
 import { avatar, DEFAULT_LOOK, pastry, coin } from '../../art/draw.js';
 import { $, $$, svgPt, glide, anim, wait, burst, label } from '../../core/ui.js';
-import { sfx, tts } from '../../core/audio.js';
+import { sfx, tts, line } from '../../core/audio.js';
 import { level, pick, shuffle, rand } from '../../core/level.js';
 import { get } from '../../core/store.js';
 import { shell, choices } from '../../core/game.js';
@@ -125,13 +125,13 @@ export function play(host, { onDone, onExit }) {
     const price = R.price, sum = traySum();
     if (sum < price) return;
     if (sum > price) {
-      misses++; busy = true; await wait(300); returnCoins(); g.miss('retry', T.tooMuch);
+      misses++; busy = true; await wait(300); returnCoins(); g.miss('tooMuch', T.tooMuch);
       if (misses >= 2) crd.hint(R.itemIdx);
       busy = false; return;
     }
     const pay = onTray.map(c => c.dataset.v).sort().join('');
     if (R.other && pay === lastPay) {
-      misses++; busy = true; await wait(300); returnCoins(); g.miss('retry', T.otherWay);
+      misses++; busy = true; await wait(300); returnCoins(); g.miss('otherWay', T.otherWay);
       if (misses >= 2) crd.hint(R.words.length - 1);
       busy = false; return;
     }
@@ -202,29 +202,32 @@ export function play(host, { onDone, onExit }) {
   }
 
   // First visit: watch one purchase before trying.
+  let first = true;
   async function demo() {
     busy = true;
     L('goodsL').innerHTML = ''; L('flap').innerHTML = ''; L('coinsL').innerHTML = '';
     // 1. What it costs: the croissant and its price tag light up.
-    crd.set(T.costs);
+    if (first) { line('bakeryIntro'); await wait(2200); }
+    first = false;
+    crd.set(T.costs); line('demoCosts', T.costs.join(' '));
     const good = $('.good[data-k="croissant"]', svg);
-    anim(good, 'bump'); await wait(2600);
+    anim(good, 'bump'); await wait(3000);
     say('Bonjour!'); await wait(1500);
     // 2. She pays, one coin at a time, counting.
     L('coinsL').innerHTML = [0, 1].map(() => `<g class="dc" transform="translate(${ME.x - 40} 560)">${coin(1)}</g>`).join('');
     const cs = $$('.dc', L('coinsL'));
     for (let i = 0; i < cs.length; i++) {
       await glide(cs[i], cur(cs[i]), { x: TRAY.x - 20 + i * 44, y: TRAY.y - 6 }, 1100);
-      sfx.pop(); g.say(String(i + 1)); tts(i ? 'שְׁתַּיִם' : 'אַחַת');
+      sfx.pop(); g.say(String(i + 1)); line(i ? 'count2' : 'count1');
       await wait(1100);
     }
-    crd.set(T.paid); await wait(2000);
+    crd.set(T.paid); line('demoPaid', T.paid.join(' ')); await wait(2400);
     // 3. The coins go to the register; the croissant comes to her.
     R = { items: ['croissant'] };
     await sale(cs, 2.2);
     await wait(1800);
     // 4. Watch again, or start.
-    crd.set(T.yourTurn);
+    crd.set(T.yourTurn); line('yourTurn');
     const box = choices(stage, [T.again, T.go], v => {
       box.remove();
       if (v === T.again) demo(); else start();

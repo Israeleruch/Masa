@@ -19,23 +19,55 @@ export const UI = {
 
 export const PRAISE = ['כָּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצֻיָּן!', 'אַלּוּפָה!', 'נֶהְדָּר!'];
 
-// Lines a parent can record. Until a recording exists, the device voice reads the text.
+// Lines a parent can record, by section. Until a recording exists, the device voice reads the text.
+// The instructions she must read herself, and the story pages, are never recorded: reading comes first.
+const G = 'כללי', PK = 'אורזים', FL = 'טיסה', AR = 'מגיעים', BK = 'המאפייה', MU = 'המוזיאון', TW = 'מגדל אייפל', LT = 'מכתב לאמא';
 export const LINES = [
-  { key: 'welcome', text: 'שָׁלוֹם! מוּכָנָה לְטִיּוּל?' },
-  { key: 'parisIntro', text: 'טָסִים לְפָּרִיז!' },
-  { key: 'packIntro', text: 'אוֹרְזִים! קִרְאִי מָה לָשִׂים, וְאֵיפֹה.' },
-  { key: 'praise0', text: PRAISE[0] },
-  { key: 'praise1', text: PRAISE[1] },
-  { key: 'praise2', text: PRAISE[2] },
-  { key: 'praise3', text: PRAISE[3] },
-  { key: 'praise4', text: PRAISE[4] },
-  { key: 'retry', text: UI.retry },
-  { key: 'countAgain', text: UI.countAgain },
-  { key: 'needIt', text: UI.needIt },
-  { key: 'packDone', text: 'הַמִּזְוָדוֹת מוּכָנוֹת!' },
-  { key: 'sticker', text: UI.sticker },
-  { key: 'pretty', text: 'אֵיזֶה יֹפִי!' },
-  { key: 'bye', text: 'לְהִתְרָאוֹת! נִפָּגֵשׁ מָחָר.' },
+  { sec: G, key: 'welcome', text: 'שָׁלוֹם! מוּכָנָה לְטִיּוּל?' },
+  { sec: G, key: 'pretty', text: 'אֵיזֶה יֹפִי!' },
+  { sec: G, key: 'parisIntro', text: 'טָסִים לְפָּרִיז!' },
+  { sec: G, key: 'praise0', text: PRAISE[0] },
+  { sec: G, key: 'praise1', text: PRAISE[1] },
+  { sec: G, key: 'praise2', text: PRAISE[2] },
+  { sec: G, key: 'praise3', text: PRAISE[3] },
+  { sec: G, key: 'praise4', text: PRAISE[4] },
+  { sec: G, key: 'retry', text: UI.retry },
+  { sec: G, key: 'sticker', text: UI.sticker },
+  { sec: G, key: 'didYouKnow', text: 'הַיָּדַעְתְּ?' },
+  { sec: G, key: 'remember', text: 'זוֹכֶרֶת?' },
+
+  { sec: PK, key: 'packIntro', text: 'אוֹרְזִים! קִרְאִי מָה לָשִׂים, וְאֵיפֹה.' },
+  { sec: PK, key: 'countAgain', text: UI.countAgain },
+  { sec: PK, key: 'needIt', text: UI.needIt },
+  { sec: PK, key: 'packDone', text: 'הַמִּזְוָדוֹת מוּכָנוֹת!' },
+
+  { sec: FL, key: 'flightIntro', text: 'בּוֹאִי נַעֲזֹר לַנּוֹסְעִים לִמְצֹא אֶת הַמָּקוֹם.' },
+  { sec: FL, key: 'flightDone', text: 'נָחַתְנוּ בְּפָּרִיז!' },
+
+  { sec: AR, key: 'arrivingIntro', text: 'הִגַּעְנוּ! בּוֹאִי נִקְרָא מָה קוֹרֶה בְּפָּרִיז.' },
+  { sec: AR, key: 'arrivingDone', text: 'הַסִּיּוּר הָרִאשׁוֹן!' },
+
+  { sec: BK, key: 'bakeryIntro', text: 'בּוֹאִי נִקְנֶה מַשֶּׁהוּ טָעִים!' },
+  { sec: BK, key: 'demoCosts', text: 'הַקְּרוּאָסוֹן עוֹלֶה 2 מַטְבְּעוֹת.' },
+  { sec: BK, key: 'count1', text: 'אַחַת' },
+  { sec: BK, key: 'count2', text: 'שְׁתַּיִם' },
+  { sec: BK, key: 'demoPaid', text: 'שִׁלַּמְנוּ 2 מַטְבְּעוֹת.' },
+  { sec: BK, key: 'yourTurn', text: 'עַכְשָׁו תּוֹרֵךְ!' },
+  { sec: BK, key: 'tooMuch', text: 'זֶה יוֹתֵר מִדַּי!' },
+  { sec: BK, key: 'otherWay', text: 'בְּדֶרֶךְ אַחֶרֶת!' },
+  { sec: BK, key: 'bakeryDone', text: 'קָנִית בְּפָּרִיז!' },
+
+  { sec: MU, key: 'museumIntro', text: 'בְּרוּכָה הַבָּאָה לַמּוּזֵיאוֹן!' },
+  { sec: MU, key: 'paintIntro', text: 'עַכְשָׁו צַיְּרִי צִיּוּר מִשֶּׁלָּךְ!' },
+  { sec: MU, key: 'museumDone', text: 'אַתְּ צַיֶּרֶת!' },
+
+  { sec: TW, key: 'towerIntro', text: 'בּוֹאִי נִבְנֶה אֶת מִגְדַּל אַיְפֶל!' },
+  { sec: TW, key: 'towerUp', text: 'עוֹלִים לְמַעְלָה!' },
+  { sec: TW, key: 'towerDone', text: 'רָאִית אֶת כָּל פָּרִיז!' },
+
+  { sec: LT, key: 'letterIntro', text: 'בּוֹאִי נִכְתֹּב מִכְתָּב לְאִמָּא.' },
+  { sec: LT, key: 'silly', text: 'מַצְחִיק! אֲבָל לֹא נָכוֹן.' },
+  { sec: LT, key: 'letterDone', text: 'הַמִּכְתָּב נִשְׁלַח!' },
 ];
 export const lineText = k => (LINES.find(l => l.key === k) || {}).text || '';
 

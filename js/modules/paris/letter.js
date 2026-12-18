@@ -2,7 +2,7 @@
 // Supporting skill: remembering the trip. Free writing: nothing is ever marked wrong.
 import { avatar, DEFAULT_LOOK, tower, pastry } from '../../art/draw.js';
 import { $, $$, esc, anim, wait, glide, burst } from '../../core/ui.js';
-import { sfx, tts, unlock } from '../../core/audio.js';
+import { sfx, tts, unlock, line } from '../../core/audio.js';
 import { level } from '../../core/level.js';
 import { get, putArt } from '../../core/store.js';
 import { shell } from '../../core/game.js';
@@ -107,7 +107,7 @@ export function play(host, { onDone, onExit }) {
         b.classList.add('right'); text = `${T.start} ${T.me} ${T.tiles[0]}. `; paint();
         await g.win(0, 'reading', misses, { x: 600, y: 300 });
         box.remove(); next();
-      } else { misses++; anim(b, 'wob'); g.miss('retry', T.silly); }
+      } else { misses++; anim(b, 'wob'); g.miss('silly', T.silly); }
     });
   }
 
@@ -156,6 +156,6 @@ export function play(host, { onDone, onExit }) {
     g.dots(s);
     if (steps[s] === 'write') write();
   }
-  g.dots(0);
+  g.dots(0); line('letterIntro');
   steps[0] === 'tiles' ? tiles() : write();
 }

@@ -144,6 +144,6 @@ export function play(host, { onDone, onExit }) {
     g.finish('flight', T.landed, onDone);
   }
 
-  line('parisIntro');
+  line('flightIntro');
   startRound();
 }

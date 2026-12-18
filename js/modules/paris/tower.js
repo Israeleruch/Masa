@@ -68,7 +68,7 @@ export function play(host, { onDone, onExit }) {
   const homes = xs.map((x, i) => ({ x, y: BASE + (i % 2 ? 36 : 12) }));
   L('pieces').innerHTML = nums.map((num, i) => `<g class="piece" data-n="${num}" data-x="${homes[i].x}" data-y="${homes[i].y}" transform="translate(${homes[i].x} ${homes[i].y})">${piece(num, widthOf(num), PH)}</g>`).join('');
 
-  crd.set(T.build);
+  crd.set(T.build); line('towerIntro');
   let k = 0, misses = 0, busy = false;
   const cur = el => { const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(el.getAttribute('transform')); return { x: +m[1], y: +m[2] }; };
 
@@ -102,7 +102,7 @@ export function play(host, { onDone, onExit }) {
 
   // Up in the elevator, then the view from the top.
   async function ride() {
-    crd.set(T.up);
+    crd.set(T.up); line('towerUp');
     const top = BASE - n * PH * 0.62;
     L('me').innerHTML = `<g class="lift" transform="translate(600 ${BASE - 10})"><rect x="-26" y="-70" width="52" height="66" rx="6" fill="#ffd166" stroke="#7d4e28" stroke-width="4"/><g transform="translate(0 -6) scale(.32)">${avatar(look, 'cheer')}</g></g>`;
     const lift = $('.lift', svg);
@@ -116,7 +116,7 @@ export function play(host, { onDone, onExit }) {
 
   // All three facts first, then the questions in a new order, so she remembers rather than repeats.
   async function facts() {
-    for (const f of TOWER_FACTS) await showFact(f);
+    for (let i = 0; i < TOWER_FACTS.length; i++) await showFact(TOWER_FACTS[i], { key: `paris/tower/${i}` });
     const order = shuffle(TOWER_FACTS.map((_, i) => i));
     for (let i = 0; i < order.length; i++) {
       g.dots(1 + i);

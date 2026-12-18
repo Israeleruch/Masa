@@ -12,6 +12,7 @@ export const addFacts = (mod, facts) => { for (const k in facts) REG[`${mod}/${k
 export const factFor = key => REG[key];
 
 const DID_YOU_KNOW = 'הַיָּדַעְתְּ?';
+const SPK = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const REMEMBER = 'זוֹכֶרֶת?';
 
 const words = s => s.split(' ').map(w => `<button class="w">${esc(w)}</button>`).join(' ');
@@ -23,7 +24,7 @@ function sayable(box) {
 }
 
 // A "did you know?" card. Resolves when she taps on.
-export function showFact(f, { title = DID_YOU_KNOW, button = UI.next } = {}) {
+export function showFact(f, { title = DID_YOU_KNOW, button = UI.next, key = '' } = {}) {
   return new Promise(res => {
     const o = document.createElement('div');
     o.className = 'overlay';
@@ -31,8 +32,10 @@ export function showFact(f, { title = DID_YOU_KNOW, button = UI.next } = {}) {
       <h2 class="he">${esc(title)}</h2>
       <div class="pics">${f.pics.map(p => icon(p, 150)).join('')}</div>
       <p class="he sent">${f.text.map(words).join('<br>')}</p>
-      <button class="big he">${esc(button)}</button></div>`;
+      <div class="fact-btns"><button class="spk on" aria-label="הַקְשִׁיבִי">${SPK}</button><button class="big he">${esc(button)}</button></div></div>`;
     document.body.append(o); sfx.pop(); sayable($('.sent', o));
+    line('didYouKnow', title);
+    $('.spk', o).addEventListener('click', () => { unlock(); line('fact:' + key, f.text.join(' ')); });
     $('.big', o).addEventListener('click', () => { o.remove(); res(); });
   });
 }
@@ -49,6 +52,7 @@ export function askFact(f, { title = REMEMBER } = {}) {
       <div class="opts">${shuffle(f.opts).map(([label, pic]) => `<button class="opt ${f.wordsOnly ? 'wo' : ''}" data-l="${esc(label)}">${f.wordsOnly ? '' : icon(pic, 110)}<span class="he">${esc(label)}</span></button>`).join('')}</div>
       <div class="bub soft"></div></div>`;
     document.body.append(o); sayable($('.sent', o));
+    line('remember', title);
     let misses = 0;
     const bub = $('.bub', o);
     $('.opts', o).addEventListener('click', async e => {
@@ -76,3 +80,13 @@ export function pendingFact(except) {
   return Object.keys(fs).find(k => fs[k] === 'seen' && k !== except && REG[k] && !Array.isArray(REG[k]));
 }
 export const seenFacts = () => Object.keys(get().facts || {});
+
+// Every card as a recordable line, for the parent corner.
+export function factLines() {
+  const out = [];
+  for (const k in REG) {
+    const f = REG[k];
+    (Array.isArray(f) ? f : [f]).forEach((one, i) => out.push({ key: 'fact:' + (Array.isArray(f) ? `${k}/${i}` : k), text: one.text.join(' ') }));
+  }
+  return out;
+}

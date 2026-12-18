@@ -114,5 +114,6 @@ export function play(host, { onDone, onExit }) {
     }));
   }
 
+  line('arrivingIntro');
   show();
 }

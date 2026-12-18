@@ -4,7 +4,7 @@ import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBa
 import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
 import { get, update, reset, putRec, getRec, delRec, recKeys, allArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
-import { factFor, showFact, seenFacts } from './core/facts.js';
+import { factFor, showFact, seenFacts, factLines } from './core/facts.js';
 
 const go = h => { location.hash = h; };
 const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`;
@@ -145,6 +145,18 @@ export function paris(host) {
   }));
 }
 
+// Recordable lines, grouped: general, each game, then the "did you know?" cards.
+function recGroups() {
+  const groups = [];
+  for (const l of H.LINES) {
+    let g = groups.find(x => x[0] === l.sec);
+    if (!g) groups.push(g = [l.sec, []]);
+    g[1].push(l);
+  }
+  groups.push(['כרטיסי "הידעת?"', factLines()]);
+  return groups;
+}
+
 // The passport: her stickers, and the cards she can reread.
 function passport(done) {
   const seen = new Set(seenFacts());
@@ -161,7 +173,8 @@ function passport(done) {
     const b = e.target.closest('.pp'); if (!b || b.disabled) return;
     const f = factFor(b.dataset.k); if (!f) return;
     o.style.display = 'none';
-    for (const one of Array.isArray(f) ? f : [f]) await showFact(one);
+    const list = Array.isArray(f) ? f : [f];
+    for (let i = 0; i < list.length; i++) await showFact(list[i], { key: Array.isArray(f) ? `${b.dataset.k}/${i}` : b.dataset.k });
     o.style.display = '';
   });
 }
@@ -185,9 +198,9 @@ export function parent(host) {
         </section>
 
         <section><h2>ההקלטות שלכם</h2>
-          <p class="hint">כל שורה שתוקלט תחליף את הקול של המכשיר. מומלץ להקליט בשקט, קרוב למכשיר.</p>
-          <ul class="recs">${H.LINES.map(l => `<li data-k="${l.key}"><span class="he txt">${esc(l.text)}</span>
-            <span class="ctl"><button class="btn rec">● הקלטה</button><button class="btn play" hidden>▶</button><button class="btn del" hidden>✕</button></span></li>`).join('')}</ul>
+          <p class="hint">כל שורה שתוקלט תחליף את הקול של המכשיר. ההוראות שהיא קוראת בעצמה ודפי הסיפור לא מוקלטים, כדי שתקרא. מומלץ להקליט בשקט, קרוב למכשיר.</p>
+          ${recGroups().map(([sec, lines]) => `<details class="recgroup"><summary>${esc(sec)} <span class="cnt" data-sec="${esc(sec)}"></span></summary><ul class="recs">${lines.map(l => `<li data-k="${esc(l.key)}"><span class="he txt">${esc(l.text)}</span>
+            <span class="ctl"><button class="btn rec">● הקלטה</button><button class="btn play" hidden>▶</button><button class="btn del" hidden>✕</button></span></li>`).join('')}</ul></details>`).join('')}
         </section>
 
         <section><h2>רמות</h2>
@@ -237,6 +250,12 @@ async function setupRecordings(host) {
     $('.play', li).hidden = !has; $('.del', li).hidden = !has; li.classList.toggle('has', has);
   };
   $$('.recs li', host).forEach(mark);
+  const counts = () => $$('.recgroup', host).forEach(g => {
+    const lis = $$('li', g), n = lis.filter(li => li.classList.contains('has')).length;
+    $('.cnt', g).textContent = `(${n}/${lis.length})`;
+  });
+  counts();
+  host.addEventListener('click', () => setTimeout(counts, 300));
   let rec = null, chunks = [], recLi = null, stream = null;
   const stopRec = () => { try { rec?.stop(); } catch {} };
   host.addEventListener('click', async e => {

@@ -134,7 +134,7 @@ export function play(host, { onDone, onExit }) {
   function paint() {
     box?.remove(); L('who').innerHTML = '';
     L('room').innerHTML = hallBg(kinds[0], T.halls[kinds[0]]);
-    crd.set(T.paint);
+    crd.set(T.paint); line('paintIntro');
     const cols = ['#16204a', '#ff5a4e', '#ffc531', '#36b87a', '#3d7bff', '#ff7fb0', '#ffffff'];
     const div = document.createElement('div');
     div.className = 'easel';
@@ -170,6 +170,7 @@ export function play(host, { onDone, onExit }) {
     else paint();
   }
 
+  line('museumIntro');
   g.dots(0); hall(0);
 }
 

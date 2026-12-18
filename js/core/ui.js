@@ -135,12 +135,12 @@ export function posOf(el) {
 }
 
 // Full-screen reward card.
-export function rewardOverlay({ art, title, sub, button, onClose }) {
+export function rewardOverlay({ art, title, sub, button, onClose, voice }) {
   const o = document.createElement('div');
   o.className = 'overlay';
   o.innerHTML = `<div class="reward">${art}<h2 class="he">${esc(title)}</h2>${sub ? `<p class="he">${esc(sub)}</p>` : ''}<button class="big">${esc(button || UI.next)}</button></div>`;
   document.body.append(o);
-  sfx.fanfare(); line('sticker');
+  sfx.fanfare(); line(voice || 'sticker', voice ? title : undefined);
   $('button', o).addEventListener('click', () => { o.remove(); onClose?.(); });
 }
 
