@@ -1,10 +1,10 @@
 // Paris, game 5: The museum. Main skill: addition with 2–3 addends, counting on, missing addend.
-// Art comes in lightly, with no task attached: hall signs, one close look, her own painting.
+// Art comes in lightly, with no task attached: hall signs and her own painting at the end.
 import { avatar, DEFAULT_LOOK, SKINS, HAIR_COLORS } from '../../art/draw.js';
 import { $, $$, esc, anim, wait, burst } from '../../core/ui.js';
 import { sfx, line } from '../../core/audio.js';
 import { level, pick, shuffle, rand } from '../../core/level.js';
-import { get, putArt, allArt } from '../../core/store.js';
+import { putArt } from '../../core/store.js';
 import { shell, choices } from '../../core/game.js';
 
 const T = {
@@ -13,9 +13,8 @@ const T = {
   inHall: ['כַּמָּה', 'תְּמוּנוֹת', 'בָּאוּלָם?'],
   soFar: ['כַּמָּה', 'תְּמוּנוֹת', 'רָאִינוּ', 'עַד', 'עַכְשָׁו?'],
   door: (seen, n) => ['כָּאן', 'יֵשׁ', String(seen), 'תְּמוּנוֹת.', '\n', 'בִּשְׁנֵי', 'הָאוּלָמוֹת', 'יַחַד', 'יֵשׁ', String(n) + '.', '\n', 'כַּמָּה', 'מֵאֲחוֹרֵי', 'הַדֶּלֶת?'],
-  feel: ['מָה', 'הִיא', 'מַרְגִּישָׁה?'], feelings: ['שְׂמֵחָה', 'עֲצוּבָה', 'רְגוּעָה'], noticed: 'יָפֶה שֶׁשַּׂמְתְּ לֵב!',
   paint: ['צַיְּרִי', 'צִיּוּר', 'לַמּוּזֵיאוֹן!'], hang: 'תְּלִי בַּמּוּזֵיאוֹן',
-  yours: 'הַצִּיּוּר שֶׁלָּךְ', ticket: 'כַּרְטִיס', done: 'אַתְּ צַיֶּרֶת!',
+  ticket: 'כַּרְטִיס', done: 'אַתְּ צַיֶּרֶת!',
 };
 const WALL = { portrait: '#a8455a', landscape: '#3f8f6b', still: '#3d5fa8' };
 
@@ -73,7 +72,7 @@ export function play(host, { onDone, onExit }) {
   const lv = level('math');
   const kinds = shuffle(['portrait', 'landscape', 'still']);
   const counts = lv === 1 ? [2 + rand(3), 2 + rand(3)] : lv === 2 ? [3 + rand(3), 2 + rand(3), 2 + rand(3)] : [3 + rand(3), 3 + rand(3), 2 + rand(3)];
-  const steps = lv === 1 ? ['hall', 'hall', 'look', 'paint'] : lv === 2 ? ['hall', 'hall', 'hall', 'look', 'paint'] : ['hall', 'hall', 'door', 'look', 'paint'];
+  const steps = lv === 1 ? ['hall', 'hall', 'paint'] : lv === 2 ? ['hall', 'hall', 'hall', 'paint'] : ['hall', 'hall', 'door', 'paint'];
   const g = shell(host, { title: T.title, rounds: steps.length, onExit, layers: ['room', 'who'] });
   const { svg, L, crd, stage } = g;
   let s = 0, total = 0, misses = 0, busy = false, box = null;
@@ -132,19 +131,6 @@ export function play(host, { onDone, onExit }) {
     ask(hidden, async () => { open(); sfx.chime(); await wait(900); total = sum; await g.win(s, 'math', misses, { x: 940, y: 360 }); L('who').innerHTML = ''; next(); });
   }
 
-  // One close look at a portrait. Any answer is welcome.
-  function look() {
-    box?.remove();
-    L('room').innerHTML = `<rect x="-700" y="-500" width="2600" height="1800" fill="#2a2a3a"/><ellipse cx="600" cy="80" rx="260" ry="60" fill="#fff" opacity=".08"/>
-      <g transform="translate(600 360) scale(2.6)">${frame('portrait', rand(12), 0, 0)}</g>`;
-    crd.set(T.feel);
-    box = choices(stage, T.feelings, async (v, b) => {
-      if (busy) return; busy = true; b.classList.add('right'); g.say(T.noticed); sfx.chime();
-      $$('.dots i', g.host)[s]?.classList.add('on');
-      await wait(1700); box.remove(); next();
-    }, 'words');
-  }
-
   function paint() {
     box?.remove(); L('who').innerHTML = '';
     L('room').innerHTML = hallBg(kinds[0], T.halls[kinds[0]]);
@@ -181,21 +167,9 @@ export function play(host, { onDone, onExit }) {
     const st = steps[s];
     if (st === 'hall') hall(s);
     else if (st === 'door') door(s);
-    else if (st === 'look') look();
     else paint();
   }
 
-  // On a later visit, her last painting greets her at the entrance.
-  async function entrance() {
-    const mine = (await allArt()).filter(a => a.key.startsWith('museum-')).pop();
-    if (mine) {
-      L('room').innerHTML = `<rect x="-700" y="-500" width="2600" height="1800" fill="#f4e4c1"/><rect x="-700" y="560" width="2600" height="700" fill="#c98b56"/>
-        <g transform="translate(600 300)"><rect x="-230" y="-180" width="460" height="350" rx="8" fill="#d9a441"/><image href="${mine.value.png}" x="-210" y="-160" width="420" height="315"/>
-        <rect x="-110" y="196" width="220" height="50" rx="8" fill="#fff"/><text class="he" y="232" text-anchor="middle" direction="rtl" font-size="30" font-weight="800" fill="#16204a">${T.yours}</text></g>`;
-      crd.set([T.yours]);
-      await wait(2600);
-    }
-    g.dots(0); hall(0);
-  }
-  entrance();
+  g.dots(0); hall(0);
 }
+
