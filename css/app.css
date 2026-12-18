@@ -67,6 +67,8 @@ svg{display:block}
 .choice.right{background:var(--mint)}
 .choice.wob{animation:wob .5s}
 .choices.words .choice{font-size:30px}
+.choices.side{bottom:22%}
+.hide-tags .tag{display:none}
 .seat,.paint,.place,.door,.piece{cursor:pointer}
 .place.pop{animation:pop .5s;transform-box:fill-box;transform-origin:50% 50%}
 .stack.wob{animation:wob .5s;transform-box:fill-box;transform-origin:50% 100%}
@@ -106,9 +108,10 @@ svg{display:block}
 .sendbtn{grid-area:send;align-self:center;font-size:22px;padding:8px 22px;min-height:52px}
 .kb{grid-area:kb;display:grid;gap:6px}
 .kr{display:flex;gap:6px;justify-content:center}
-.key{flex:1;max-width:86px;height:clamp(42px,7vh,60px);border-radius:12px;background:#fff;font-size:clamp(24px,3.2vw,32px);box-shadow:0 3px 0 rgba(22,32,74,.18)}
+.key{flex:1;max-width:86px;height:clamp(38px,6vh,54px);border-radius:12px;background:#fff;font-size:clamp(24px,3.2vw,32px);box-shadow:0 3px 0 rgba(22,32,74,.18)}
 .key.space{flex:3;max-width:240px}
 .key.del{background:#ffe3df}
+.key.punct{background:#eef1ff;font-weight:800}
 .key.pressed,.wchip.pressed{animation:pop .25s}
 @keyframes blink{50%{opacity:0}}
 
@@ -118,7 +121,8 @@ svg{display:block}
 .item.wiggle .art,.bag.wob .bounce,.pin.wob,.dest.wob{animation:wob .5s ease-in-out}
 .art,.bounce,.pin{transform-box:fill-box;transform-origin:50% 100%}
 .pin{transform-origin:50% 50%}
-.bounce.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+.good{transform-box:fill-box;transform-origin:50% 50%}
+.good.bump,.bounce.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
 .lab{animation:in .35s cubic-bezier(.34,1.56,.64,1)}
 
 /* Reward overlay */

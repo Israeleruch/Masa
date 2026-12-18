@@ -12,9 +12,8 @@ const T = {
   halls: { portrait: 'דְּיוֹקָן', landscape: 'נוֹף', still: 'טֶבַע דּוֹמֵם' },
   inHall: ['כַּמָּה', 'תְּמוּנוֹת', 'בָּאוּלָם?'],
   soFar: ['כַּמָּה', 'תְּמוּנוֹת', 'רָאִינוּ', 'עַד', 'עַכְשָׁו?'],
-  door: n => ['בִּשְׁנֵי', 'הָאוּלָמוֹת', 'יֵשׁ', String(n), 'תְּמוּנוֹת.', 'כַּמָּה', 'מֵאֲחוֹרֵי', 'הַדֶּלֶת?'],
+  door: (seen, n) => ['כָּאן', 'יֵשׁ', String(seen), 'תְּמוּנוֹת.', '\n', 'בִּשְׁנֵי', 'הָאוּלָמוֹת', 'יַחַד', 'יֵשׁ', String(n) + '.', '\n', 'כַּמָּה', 'מֵאֲחוֹרֵי', 'הַדֶּלֶת?'],
   feel: ['מָה', 'הִיא', 'מַרְגִּישָׁה?'], feelings: ['שְׂמֵחָה', 'עֲצוּבָה', 'רְגוּעָה'], noticed: 'יָפֶה שֶׁשַּׂמְתְּ לֵב!',
-  dog: ['מִצְאִי', 'אֶת', 'הַכֶּלֶב', 'הַקָּטָן.'],
   paint: ['צַיְּרִי', 'צִיּוּר', 'לַמּוּזֵיאוֹן!'], hang: 'תְּלִי בַּמּוּזֵיאוֹן',
   yours: 'הַצִּיּוּר שֶׁלָּךְ', ticket: 'כַּרְטִיס', done: 'אַתְּ צַיֶּרֶת!',
 };
@@ -109,12 +108,22 @@ export function play(host, { onDone, onExit }) {
 
   function door(i) {
     const kind = kinds[i], seen = counts[i], hidden = 2 + rand(4), sum = seen + hidden;
-    const xs = Array.from({ length: seen }, (_, k) => 380 + (k - (seen - 1) / 2) * Math.min(150, 560 / seen));
-    L('room').innerHTML = hallBg(kind, T.halls[kind]) + xs.map(x => frame(kind, rand(12), x, 320)).join('') +
+    const xs = Array.from({ length: seen }, (_, k) => 400 + (k - (seen - 1) / 2) * Math.min(170, 600 / seen));
+    L('room').innerHTML = hallBg(kind, T.halls[kind]) + xs.map(x => frame(kind, rand(12), x, 290)).join('') +
       `<g class="door" transform="translate(940 560)"><rect x="-120" y="-400" width="240" height="400" rx="10" fill="#5b3a29"/><g class="behind"></g>
         <g class="leaf"><rect x="-108" y="-388" width="216" height="388" fill="#8a5a3b"/><rect x="-90" y="-370" width="80" height="150" rx="6" fill="none" stroke="#6e4429" stroke-width="5"/><rect x="10" y="-370" width="80" height="150" rx="6" fill="none" stroke="#6e4429" stroke-width="5"/><circle cx="80" cy="-190" r="9" fill="#ffd166"/></g></g>`;
-    L('who').innerHTML = `<g transform="translate(700 700) scale(1.1)">${avatar({ skin: 3, hairColor: 0, hair: 'bob', dress: 5 }, 'smile')}<rect x="-30" y="-176" width="60" height="16" rx="6" fill="#16204a"/><rect x="-30" y="-166" width="76" height="8" rx="4" fill="#16204a"/></g>`;
-    crd.set(T.door(sum));
+    L('who').innerHTML = `<g transform="translate(1110 700) scale(1)">${avatar({ skin: 3, hairColor: 0, hair: 'bob', dress: 5 }, 'smile')}<rect x="-30" y="-176" width="60" height="16" rx="6" fill="#16204a"/><rect x="-30" y="-166" width="76" height="8" rx="4" fill="#16204a"/></g>`;
+    crd.set(T.door(seen, sum));
+    // The same story as a picture: [here] + [behind the door] = [both halls].
+    const icon = (x, y) => `<rect x="${x - 13}" y="${y - 17}" width="26" height="34" rx="3" fill="#d9a441"/><rect x="${x - 9}" y="${y - 13}" width="18" height="26" fill="#cfeaff"/>`;
+    const w = seen * 34;
+    L('who').insertAdjacentHTML('beforeend', `<g transform="translate(${470 - w / 2} 492)">
+      <rect x="-24" y="-40" width="${w + 330}" height="80" rx="40" fill="#fff" opacity=".95"/>
+      ${Array.from({ length: seen }, (_, k) => icon(k * 34 + 8, 0)).join('')}
+      <text x="${w + 22}" y="16" text-anchor="middle" font-size="44" font-weight="800" fill="#16204a" font-family="Rubik">+</text>
+      <g transform="translate(${w + 78} 0)"><rect x="-22" y="-32" width="44" height="64" rx="4" fill="#8a5a3b"/><text y="16" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Rubik">?</text></g>
+      <text x="${w + 136}" y="16" text-anchor="middle" font-size="44" font-weight="800" fill="#16204a" font-family="Rubik">=</text>
+      <g transform="translate(${w + 220} 0)"><circle r="32" fill="#ffd166"/><text y="15" text-anchor="middle" font-size="40" font-weight="800" fill="#16204a" font-family="Rubik">${sum}</text></g></g>`);
     const open = () => {
       $('.leaf', svg).style.display = 'none';
       $('.behind', svg).innerHTML = `<rect x="-108" y="-388" width="216" height="388" fill="${WALL[kind]}"/>` +
@@ -123,28 +132,17 @@ export function play(host, { onDone, onExit }) {
     ask(hidden, async () => { open(); sfx.chime(); await wait(900); total = sum; await g.win(s, 'math', misses, { x: 940, y: 360 }); L('who').innerHTML = ''; next(); });
   }
 
+  // One close look at a portrait. Any answer is welcome.
   function look() {
     box?.remove();
-    const dog = Math.random() < 0.5;
-    const kind = dog ? 'landscape' : 'portrait', v = dog ? 2 : rand(12);
-    const dogSvg = `<g class="dog" transform="translate(118 96) scale(.5)"><circle r="40" fill="transparent"/><ellipse cx="0" cy="0" rx="18" ry="11" fill="#8a5a3b"/><circle cx="16" cy="-8" r="9" fill="#8a5a3b"/><path d="M20 -14 l6 -8 M-16 -4 l-10 -6" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/><path d="M-10 8 v10 M10 8 v10" stroke="#8a5a3b" stroke-width="5"/></g>`;
     L('room').innerHTML = `<rect x="-700" y="-500" width="2600" height="1800" fill="#2a2a3a"/><ellipse cx="600" cy="80" rx="260" ry="60" fill="#fff" opacity=".08"/>
-      <g transform="translate(600 360) scale(2.6)">${frame(kind, v, 0, 0, dog ? dogSvg : '')}</g>`;
-    if (dog) {
-      crd.set(T.dog);
-      $('.dog', svg).addEventListener('click', async () => {
-        if (busy) return; busy = true; burst(L('fxL'), 600, 360, 16);
-        await g.win(s, 'reading', misses, { x: 600, y: 360 }); next();
-      });
-      $('.paint', svg).addEventListener('click', e => { if (!e.target.closest('.dog')) { misses++; g.miss(); } });
-    } else {
-      crd.set(T.feel);
-      box = choices(stage, T.feelings, async (v, b) => {
-        if (busy) return; busy = true; b.classList.add('right'); g.say(T.noticed); sfx.chime();
-        $$('.dots i', g.host)[s]?.classList.add('on');
-        await wait(1700); box.remove(); next();
-      }, 'words');
-    }
+      <g transform="translate(600 360) scale(2.6)">${frame('portrait', rand(12), 0, 0)}</g>`;
+    crd.set(T.feel);
+    box = choices(stage, T.feelings, async (v, b) => {
+      if (busy) return; busy = true; b.classList.add('right'); g.say(T.noticed); sfx.chime();
+      $$('.dots i', g.host)[s]?.classList.add('on');
+      await wait(1700); box.remove(); next();
+    }, 'words');
   }
 
   function paint() {

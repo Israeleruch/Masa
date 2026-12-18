@@ -12,6 +12,8 @@ const T = {
   title: 'הַמַּאֲפִיָּה',
   buy: 'קְנִי', more: 'עוֹד', pay: 'שַׁלְּמִי', way: ['בְּדֶרֶךְ', 'אַחֶרֶת.'],
   have: ['יֵשׁ', 'לָךְ'], coins: 'מַטְבְּעוֹת.', left: ['כַּמָּה', 'מַטְבְּעוֹת', 'נִשְׁאֲרוּ?'],
+  costs: ['הַקְּרוּאָסוֹן', 'עוֹלֶה', '2', 'מַטְבְּעוֹת.'], paid: ['שִׁלַּמְנוּ', '2', 'מַטְבְּעוֹת.'],
+  yourTurn: ['עַכְשָׁו', 'תּוֹרֵךְ!'], again: 'עוֹד פַּעַם', go: 'מַתְחִילִים!',
   tooMuch: 'זֶה יוֹתֵר מִדַּי!', otherWay: 'בְּדֶרֶךְ אַחֶרֶת!', kosher: 'כָּשֵׁר', done: 'קָנִית בְּפָּרִיז!',
 };
 const GOODS = {
@@ -40,7 +42,7 @@ function scene(lv) {
     const p = GOODS[k].price, x = CASE_X[k];
     const coins = Array.from({ length: p }, (_, i) => `<g transform="translate(${(i - (p - 1) / 2) * 28} ${lv === 2 ? 14 : 0}) scale(.52)">${coin(1)}</g>`).join('');
     const num = `<text class="he" y="${lv === 3 ? 14 : -8}" text-anchor="middle" font-size="${lv === 3 ? 40 : 26}" font-weight="800" fill="#16204a">${p}</text>`;
-    return `<g transform="translate(${x} 478)"><rect x="-60" y="-30" width="120" height="${lv === 2 ? 72 : 60}" rx="12" fill="#fff"/><path d="M0 -30 V-50" stroke="#fff" stroke-width="3"/>${lv === 1 ? coins : lv === 2 ? num + coins : num}</g>`;
+    return `<g class="tag" transform="translate(${x} 478)"><rect x="-60" y="-30" width="120" height="${lv === 2 ? 72 : 60}" rx="12" fill="#fff"/><path d="M0 -30 V-50" stroke="#fff" stroke-width="3"/>${lv === 1 ? coins : lv === 2 ? num + coins : num}</g>`;
   };
   return `
     <rect x="-700" y="-500" width="2600" height="1800" fill="#ffe9c9"/>
@@ -56,7 +58,7 @@ function scene(lv) {
     <rect x="40" y="410" width="1120" height="22" rx="8" fill="#f3d2b0"/><rect x="40" y="430" width="1120" height="170" fill="#c98b56"/>
     <path d="M40 430 H1160" stroke="#a96d3c" stroke-width="5"/>
     <rect x="260" y="290" width="500" height="122" rx="14" fill="#dff2ff" opacity=".55" stroke="#fff" stroke-width="5"/>
-    ${KINDS.map(k => `<g class="good" data-k="${k}" transform="translate(${CASE_X[k]} 360) scale(.8)">${pastry(k)}</g>`).join('')}
+    ${KINDS.map(k => `<g transform="translate(${CASE_X[k]} 360) scale(.8)"><g class="good" data-k="${k}">${pastry(k)}</g></g>`).join('')}
     ${KINDS.map(tag).join('')}
     <g transform="translate(${REG.x} ${REG.y})"><rect x="-56" y="-34" width="112" height="64" rx="10" fill="#5b6690"/><rect x="-40" y="-60" width="80" height="30" rx="6" fill="#8b93b8"/><rect x="-30" y="-54" width="60" height="16" rx="3" fill="#bff0d8"/></g>
     <g transform="translate(${TRAY.x} ${TRAY.y})"><ellipse rx="92" ry="22" fill="#fff" stroke="#d7dcf2" stroke-width="5"/></g>
@@ -65,7 +67,7 @@ function scene(lv) {
 
 export function play(host, { onDone, onExit }) {
   const lv = level('math'), look = get().profile.look || DEFAULT_LOOK;
-  const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: scene(lv), layers: ['me', 'coinsL', 'flap', 'goodsL'] });
+  const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: scene(lv), layers: ['me', 'flap', 'coinsL', 'goodsL'] });
   const { svg, L, crd, stage } = g;
   L('me').innerHTML = `<g transform="translate(${ME.x} ${ME.y}) scale(1.05)">${avatar(look, 'smile')}</g>`;
   const P = plan(lv);
@@ -74,7 +76,9 @@ export function play(host, { onDone, onExit }) {
   const say = t => { g.say(t); tts(t, 'fr-FR', 0.9); };
   const traySum = () => onTray.reduce((a, c) => a + +c.dataset.v, 0);
 
+  let homes = [];
   function fillWallet(set) {
+    homes = set.map((v, i) => ({ x: set.length === 1 ? 600 : 330 + i * 540 / (set.length - 1), y: 660 }));
     L('coinsL').innerHTML = set.map((v, i) => {
       const n = set.length, x = n === 1 ? 600 : 330 + i * 540 / (n - 1), y = 660;
       return `<g class="coin" data-v="${v}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">${coin(v)}</g>`;
@@ -86,7 +90,7 @@ export function play(host, { onDone, onExit }) {
   function bindCoin(el) {
     let d = null;
     el.addEventListener('pointerdown', e => {
-      if (busy) return; e.preventDefault();
+      if (busy || el.classList.contains('busy')) return; e.preventDefault();
       try { el.setPointerCapture(e.pointerId); } catch {}
       if (onTray.includes(el)) {     // tap a coin on the tray to take it back
         onTray = onTray.filter(c => c !== el);
@@ -139,20 +143,22 @@ export function play(host, { onDone, onExit }) {
   }
 
   // Coins go into the register, the pastry comes to her, the baker says merci.
-  async function sale(coins) {
-    await Promise.all(coins.map((c, i) => wait(i * 80).then(() => glide(c, cur(c), REG, 380, ' scale(.5)')).then(() => c.remove())));
+  async function sale(coins, slow = 1) {
+    await Promise.all(coins.map((c, i) => wait(i * 80 * slow).then(() => glide(c, cur(c), REG, 380 * slow, ' scale(.5)')).then(() => c.remove())));
     sfx.chime();
     L('goodsL').innerHTML = R.items.map((k, i) => `<g class="sold" transform="translate(${CASE_X[k]} 360)"><g transform="scale(.8)">${pastry(k)}</g></g>`).join('');
-    await Promise.all($$('.sold', L('goodsL')).map((s, i) => glide(s, cur(s), { x: ME.x - 70 + i * 40, y: 610 }, 700)));
-    setTimeout(() => $$('.sold', L('goodsL')).forEach(s => { s.style.transition = 'opacity .5s'; s.style.opacity = 0; }), 1200);
+    await Promise.all($$('.sold', L('goodsL')).map((s, i) => glide(s, cur(s), { x: ME.x - 70 + i * 40, y: 610 }, 700 * slow)));
+    setTimeout(() => $$('.sold', L('goodsL')).forEach(s => { s.style.transition = 'opacity .5s'; s.style.opacity = 0; }), 1200 * slow);
     say('Merci!');
     burst(L('fxL'), ME.x, 500, 12);
   }
 
   function askChange() {
-    // The wallet closes; how many coins are left inside?
-    L('flap').innerHTML = `<rect x="270" y="604" width="660" height="110" rx="24" fill="#6e4429"/><circle cx="600" cy="660" r="14" fill="#ffd166"/>`;
-    crd.set(T.left);
+    // The wallet stays open: the coins she paid leave empty dashed spots, the rest are still there.
+    const left = new Set($$('.coin', L('coinsL')).map(c => c.dataset.x));
+    L('flap').innerHTML = homes.filter(h => !left.has(String(h.x))).map(h => `<circle cx="${h.x}" cy="${h.y}" r="24" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="6 6" opacity=".9"/>`).join('');
+    $$('.coin', L('coinsL')).forEach(c => c.classList.add('busy'));
+    crd.set(T.left); svg.classList.add('hide-tags');
     const ans = R.n - R.price;
     const opts = shuffle([...new Set([ans - 1, ans, ans + 1].filter(v => v >= 0))]).map(String);
     const box = choices(stage, opts, async (v, b) => {
@@ -162,11 +168,12 @@ export function play(host, { onDone, onExit }) {
         await g.win(r, 'math', misses, { x: 600, y: 640 });
         box.remove(); next();
       } else { misses++; anim(b, 'wob'); g.miss(); }
-    });
+    }, 'side');
     busy = false;
   }
 
   function next() {
+    svg.classList.remove('hide-tags');
     r++;
     if (r >= ROUNDS) return g.finish('bakery', T.done, onDone);
     start();
@@ -197,17 +204,32 @@ export function play(host, { onDone, onExit }) {
   // First visit: watch one purchase before trying.
   async function demo() {
     busy = true;
-    crd.set([GOODS.croissant.name + '?']);
-    L('coinsL').innerHTML = [0, 1].map(i => `<g class="dc" transform="translate(${ME.x - 40} 560)">${coin(1)}</g>`).join('');
-    say('Bonjour!');
+    L('goodsL').innerHTML = ''; L('flap').innerHTML = ''; L('coinsL').innerHTML = '';
+    // 1. What it costs: the croissant and its price tag light up.
+    crd.set(T.costs);
+    const good = $('.good[data-k="croissant"]', svg);
+    anim(good, 'bump'); await wait(2600);
+    say('Bonjour!'); await wait(1500);
+    // 2. She pays, one coin at a time, counting.
+    L('coinsL').innerHTML = [0, 1].map(() => `<g class="dc" transform="translate(${ME.x - 40} 560)">${coin(1)}</g>`).join('');
     const cs = $$('.dc', L('coinsL'));
-    await wait(700);
-    for (let i = 0; i < cs.length; i++) { await glide(cs[i], cur(cs[i]), { x: TRAY.x - 20 + i * 36, y: TRAY.y - 6 }, 500); sfx.pop(); }
-    await wait(400);
+    for (let i = 0; i < cs.length; i++) {
+      await glide(cs[i], cur(cs[i]), { x: TRAY.x - 20 + i * 44, y: TRAY.y - 6 }, 1100);
+      sfx.pop(); g.say(String(i + 1)); tts(i ? 'שְׁתַּיִם' : 'אַחַת');
+      await wait(1100);
+    }
+    crd.set(T.paid); await wait(2000);
+    // 3. The coins go to the register; the croissant comes to her.
     R = { items: ['croissant'] };
-    await sale(cs);
-    await wait(1200);
-    start();
+    await sale(cs, 2.2);
+    await wait(1800);
+    // 4. Watch again, or start.
+    crd.set(T.yourTurn);
+    const box = choices(stage, [T.again, T.go], v => {
+      box.remove();
+      if (v === T.again) demo(); else start();
+    }, 'words');
+    busy = false;
   }
   demo();
 }

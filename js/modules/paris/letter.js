@@ -20,7 +20,7 @@ const T = {
   wall: ['פָּרִיז', 'מִגְדָּל', 'קְרוּאָסוֹן', 'מוּזֵיאוֹן', 'מָטוֹס', 'נָהָר', 'רָאִיתִי', 'אָכַלְתִּי', 'אוֹהֶבֶת'],
 };
 // Alphabetical, the way she learned the letters; final forms at the end.
-const KEYS = [['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י'], ['כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר'], ['ש', 'ת', 'ך', 'ם', 'ן', 'ף', 'ץ', ' ', '⌫']];
+const KEYS = [['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י'], ['כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר'], ['ש', 'ת', 'ך', 'ם', 'ן', 'ף', 'ץ', '⌫'], ['.', ',', '!', '?', ' ']];
 const SPK = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const PEN = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>`;
 const KBD = `<svg width="28" height="26" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h2M9 7h2M13 7h2M17 7h2M21 7h0M7 13h12" stroke-linecap="round"/></svg>`;
@@ -56,7 +56,7 @@ export function play(host, { onDone, onExit }) {
   paint();
 
   // Keyboard
-  kb.innerHTML = KEYS.map(row => `<div class="kr">${row.map(k => `<button class="key he ${k === ' ' ? 'space' : ''} ${k === '⌫' ? 'del' : ''}" data-k="${k}">${k === ' ' ? '' : k}</button>`).join('')}</div>`).join('');
+  kb.innerHTML = KEYS.map(row => `<div class="kr">${row.map(k => `<button class="key he ${k === ' ' ? 'space' : ''} ${k === '⌫' ? 'del' : ''} ${/[.,!?]/.test(k) ? 'punct' : ''}" data-k="${k}">${k === ' ' ? '' : k}</button>`).join('')}</div>`).join('');
   kb.addEventListener('click', e => {
     const b = e.target.closest('.key'); if (!b) return;
     unlock(); sfx.pop();
