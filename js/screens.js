@@ -4,7 +4,7 @@ import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBa
 import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
 import { get, update, reset, putRec, getRec, delRec, recKeys, allArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
-import { factFor, showFact, seenFacts, factLines } from './core/facts.js';
+import { factFor, showFact, seenFacts, factLines, poolKeys } from './core/facts.js';
 
 const go = h => { location.hash = h; };
 const GEAR = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`;
@@ -153,28 +153,28 @@ function recGroups() {
     if (!g) groups.push(g = [l.sec, []]);
     g[1].push(l);
   }
-  groups.push(['כרטיסי "הידעת?"', factLines()]);
+  const names = { packing: 'אורזים', flight: 'טיסה', arriving: 'מגיעים', bakery: 'המאפייה', museum: 'המוזיאון', tower: 'מגדל אייפל', letter: 'מכתב לאמא' };
+  for (const st of H.PARIS_STOPS) groups.push([`הידעת? — ${names[st.id]}`, factLines('paris/' + st.id)]);
   return groups;
 }
 
-// The passport: her stickers, and the cards she can reread.
+// The passport: her stickers, and the cards she has seen, to reread game by game.
 function passport(done) {
   const seen = new Set(seenFacts());
+  const got = st => poolKeys('paris/' + st.id).filter(k => seen.has(k));
   const o = document.createElement('div');
   o.className = 'overlay';
   o.innerHTML = `<div class="passport"><h2 class="he">${esc(H.UI.paris)}</h2>
-    <div class="pp-grid">${H.PARIS_STOPS.map((st, i) => `<button class="pp ${done[i] ? 'got' : ''}" data-k="paris/${st.id}" ${seen.has('paris/' + st.id) ? '' : 'disabled'}>
+    <div class="pp-grid">${H.PARIS_STOPS.map((st, i) => `<button class="pp ${done[i] ? 'got' : ''}" data-i="${i}" ${got(st).length ? '' : 'disabled'}>
       ${done[i] ? sticker(st.id, 96) : `<svg viewBox="-60 -60 120 120" width="96" height="96"><circle r="54" fill="#eef1ff" stroke="#d7dcf2" stroke-width="4" stroke-dasharray="8 8"/><g opacity=".35" transform="scale(1.2)">${STOP_ICONS[st.id]}</g></svg>`}
-      <span class="he">${esc(st.name)}</span></button>`).join('')}</div>
+      <span class="he">${esc(st.name)}</span>${got(st).length ? `<small class="ppn">${got(st).length}</small>` : ''}</button>`).join('')}</div>
     <button class="big he close">${esc(H.UI.next)}</button></div>`;
   document.body.append(o); sfx.pop();
   $('.close', o).addEventListener('click', () => o.remove());
   o.addEventListener('click', async e => {
     const b = e.target.closest('.pp'); if (!b || b.disabled) return;
-    const f = factFor(b.dataset.k); if (!f) return;
     o.style.display = 'none';
-    const list = Array.isArray(f) ? f : [f];
-    for (let i = 0; i < list.length; i++) await showFact(list[i], { key: Array.isArray(f) ? `${b.dataset.k}/${i}` : b.dataset.k });
+    for (const k of got(H.PARIS_STOPS[+b.dataset.i])) await showFact(factFor(k), { key: k });
     o.style.display = '';
   });
 }

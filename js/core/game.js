@@ -5,12 +5,15 @@ import { record } from './level.js';
 import { get } from './store.js';
 import { PRAISE, UI } from './he.js';
 import { sticker } from '../art/draw.js';
-import { factFor, showFact, markSeen } from './facts.js';
+import { factFor, showFact, markSeen, nextFacts } from './facts.js';
 
 // End of a game: its "did you know?" card, then the sticker.
-export async function endWithFact(key, stopId, title, onDone) {
-  const f = factFor(key);
-  if (f && !Array.isArray(f)) { await showFact(f, { key }); markSeen(key); }
+// End of a game: the next card on its list, then the sticker. The tower shows its own cards.
+export async function endWithFact(pool, stopId, title, onDone) {
+  if (stopId !== 'tower') {
+    const [key] = nextFacts(pool, 1);
+    if (key) { await showFact(factFor(key), { key }); markSeen(key); }
+  }
   const voice = (stopId === 'packing' ? 'pack' : stopId) + 'Done';
   rewardOverlay({ art: sticker(stopId, 170), title, sub: UI.sticker, button: UI.next, onClose: onDone, voice });
 }

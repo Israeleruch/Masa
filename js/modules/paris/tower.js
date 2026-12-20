@@ -6,8 +6,7 @@ import { sfx, line } from '../../core/audio.js';
 import { level, pick, shuffle, rand, record } from '../../core/level.js';
 import { get } from '../../core/store.js';
 import { shell } from '../../core/game.js';
-import { showFact, askFact, markSeen, markAsked } from '../../core/facts.js';
-import { TOWER_FACTS } from './facts.js';
+import { showFact, askFact, markSeen, factFor, nextFacts } from '../../core/facts.js';
 
 const T = {
   title: 'מִגְדַּל אַיְפֶל',
@@ -55,7 +54,7 @@ export function play(host, { onDone, onExit }) {
   const n = lv === 1 ? 3 : lv === 2 ? 4 : 5, max = lv === 3 ? 20 : 10;
   const nums = shuffle(Array.from({ length: max }, (_, i) => i + 1)).slice(0, n);
   const order = [...nums].sort((a, b) => b - a);          // biggest goes first, at the bottom
-  const g = shell(host, { title: T.title, rounds: 1 + TOWER_FACTS.length, onExit, layers: ['scene', 'stack', 'pieces', 'me'] });
+  const g = shell(host, { title: T.title, rounds: 4, onExit, layers: ['scene', 'stack', 'pieces', 'me'] });
   const { svg, L, crd } = g;
   const sky = `<rect x="-700" y="-500" width="2600" height="1800" fill="#cfeaff"/><circle cx="1050" cy="100" r="46" fill="#ffe07a"/>
     <rect x="-700" y="${BASE}" width="2600" height="700" fill="#9ad98a"/><rect x="420" y="${BASE - 6}" width="360" height="12" rx="6" fill="#c9b08a"/>`;
@@ -114,17 +113,17 @@ export function play(host, { onDone, onExit }) {
     facts();
   }
 
-  // All three facts first, then the questions in a new order, so she remembers rather than repeats.
+  // The next three cards on the tower's list first, then the questions in a new order,
+  // so she remembers rather than repeats.
   async function facts() {
-    for (let i = 0; i < TOWER_FACTS.length; i++) await showFact(TOWER_FACTS[i], { key: `paris/tower/${i}` });
-    const order = shuffle(TOWER_FACTS.map((_, i) => i));
+    const keys = nextFacts('paris/tower', 3);
+    for (const k of keys) { await showFact(factFor(k), { key: k }); markSeen(k, { ask: false }); }
+    const order = shuffle(keys);
     for (let i = 0; i < order.length; i++) {
       g.dots(1 + i);
-      const m = await askFact(TOWER_FACTS[order[i]], { title: T.remember });
-      record('reading', { firstTry: m === 0, misses: m });
+      await askFact(factFor(order[i]), { title: T.remember });
       $$('.dots i', g.host)[1 + i]?.classList.add('on');
     }
-    markAsked('paris/tower'); markSeen('paris/tower');
     g.finish('tower', T.done, onDone);
   }
 }

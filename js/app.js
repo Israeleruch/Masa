@@ -31,7 +31,7 @@ async function route() {
     if (!load) { location.hash = '#paris'; return; }
     const mod = await load();
     // Spaced recall: one question about the card from an earlier game.
-    const p = pendingFact(key);
+    const p = pendingFact();
     if (p) {
       host.innerHTML = '<div class="screen recall"></div>';
       await askFact(factFor(p));

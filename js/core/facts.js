@@ -7,9 +7,30 @@ import { shuffle } from './level.js';
 import { icon } from '../art/icons.js';
 import { UI, PRAISE } from './he.js';
 
-const REG = {};
-export const addFacts = (mod, facts) => { for (const k in facts) REG[`${mod}/${k}`] = facts[k]; };
+// Each game has an ordered list of cards. A game shows the next card on its list; the list
+// starts over only after its last card. Keys: 'paris/bakery/3'; the list itself: 'paris/bakery'.
+const REG = {}, POOLS = {};
+export function addFacts(mod, pools) {
+  for (const game in pools) {
+    POOLS[`${mod}/${game}`] = pools[game].map((f, i) => { const k = `${mod}/${game}/${i}`; REG[k] = f; return k; });
+  }
+}
 export const factFor = key => REG[key];
+export const poolKeys = pool => POOLS[pool] || [];
+export const pools = () => Object.keys(POOLS);
+
+// The next n cards of a list, in order, and move the list on.
+export function nextFacts(pool, n = 1) {
+  const keys = POOLS[pool]; if (!keys?.length) return [];
+  let out = [];
+  update(s => {
+    s.factNext = s.factNext || {};
+    const at = s.factNext[pool] || 0;
+    out = Array.from({ length: n }, (_, i) => keys[(at + i) % keys.length]);
+    s.factNext[pool] = (at + n) % keys.length;
+  });
+  return out;
+}
 
 const DID_YOU_KNOW = 'הַיָּדַעְתְּ?';
 const SPK = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
@@ -40,19 +61,22 @@ export function showFact(f, { title = DID_YOU_KNOW, button = UI.next, key = '' }
   });
 }
 
-// A question about a card read earlier. Resolves when she finds the answer.
+// A question about a card read earlier. Answers are words; the speaker reads the question
+// and the answers, since the cards are about knowledge, not reading.
 export function askFact(f, { title = REMEMBER } = {}) {
   return new Promise(res => {
-    const right = f.opts[0][0];
+    const right = f.opts[0];
     const o = document.createElement('div');
     o.className = 'overlay';
     o.innerHTML = `<div class="fact ask">
       <h2 class="he">${esc(title)}</h2>
       <p class="he sent">${words(f.q)}</p>
-      <div class="opts">${shuffle(f.opts).map(([label, pic]) => `<button class="opt ${f.wordsOnly ? 'wo' : ''}" data-l="${esc(label)}">${f.wordsOnly ? '' : icon(pic, 110)}<span class="he">${esc(label)}</span></button>`).join('')}</div>
+      <div class="opts">${shuffle(f.opts).map(label => `<button class="opt wo" data-l="${esc(label)}"><span class="he">${esc(label)}</span></button>`).join('')}</div>
+      <div class="fact-btns"><button class="spk on" aria-label="הַקְשִׁיבִי">${SPK}</button></div>
       <div class="bub soft"></div></div>`;
     document.body.append(o); sayable($('.sent', o));
     line('remember', title);
+    $('.spk', o).addEventListener('click', () => { unlock(); tts([f.q, ...$$('.opt', o).map(b => b.dataset.l)].join('. ')); });
     let misses = 0;
     const bub = $('.bub', o);
     $('.opts', o).addEventListener('click', async e => {
@@ -72,21 +96,14 @@ export function askFact(f, { title = REMEMBER } = {}) {
   });
 }
 
-// Bookkeeping: which cards were seen, and which still wait for their question.
-export function markSeen(key) { update(s => { s.facts = s.facts || {}; if (!s.facts[key]) s.facts[key] = 'seen'; }); }
-export function markAsked(key) { update(s => { s.facts = s.facts || {}; s.facts[key] = 'asked'; }); }
-export function pendingFact(except) {
-  const fs = get().facts || {};
-  return Object.keys(fs).find(k => fs[k] === 'seen' && k !== except && REG[k] && !Array.isArray(REG[k]));
+// Bookkeeping: which cards she has seen (for the passport), and the one card that waits for
+// its question at the start of the next game.
+export function markSeen(key, { ask = true } = {}) {
+  update(s => { s.facts = s.facts || {}; s.facts[key] = 'seen'; if (ask) s.pendingFact = key; });
 }
-export const seenFacts = () => Object.keys(get().facts || {});
+export function markAsked(key) { update(s => { if (s.pendingFact === key) delete s.pendingFact; }); }
+export const pendingFact = () => { const k = get().pendingFact; return REG[k] ? k : null; };
+export const seenFacts = () => Object.keys(get().facts || {}).filter(k => REG[k]);
 
-// Every card as a recordable line, for the parent corner.
-export function factLines() {
-  const out = [];
-  for (const k in REG) {
-    const f = REG[k];
-    (Array.isArray(f) ? f : [f]).forEach((one, i) => out.push({ key: 'fact:' + (Array.isArray(f) ? `${k}/${i}` : k), text: one.text.join(' ') }));
-  }
-  return out;
-}
+// Every card as a recordable line, grouped by game, for the parent corner.
+export const factLines = pool => poolKeys(pool).map(k => ({ key: 'fact:' + k, text: REG[k].text.join(' ') }));
