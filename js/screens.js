@@ -2,7 +2,7 @@
 import * as H from './core/he.js';
 import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBackdrop, STOP_ICONS, lock, sticker, tower, bag } from './art/draw.js';
 import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
-import { get, update, reset, putRec, getRec, delRec, recKeys, allArt } from './core/store.js';
+import { get, update, reset, putRec, getRec, delRec, recKeys, allArt, clearArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
 import { factFor, showFact, seenFacts, factLines, poolKeys } from './core/facts.js';
 
@@ -239,8 +239,9 @@ export function parent(host) {
   }));
   const rb = $('#pc-reset', host); let armed = false;
   rb.addEventListener('click', () => {
-    if (!armed) { armed = true; rb.textContent = 'בטוח? לחיצה נוספת תמחק את ההתקדמות'; setTimeout(() => { armed = false; rb.textContent = 'איפוס כל ההתקדמות'; }, 4000); return; }
-    const keep = get().profile; reset(); update(st => { st.profile = keep; }); go('#home');
+    if (!armed) { armed = true; rb.textContent = 'בטוח? לחיצה נוספת תמחק את ההתקדמות, הציורים והמכתבים'; setTimeout(() => { armed = false; rb.textContent = 'איפוס כל ההתקדמות'; }, 4000); return; }
+    const keep = get().profile; reset(); update(st => { st.profile = keep; });
+    clearArt().catch(() => {}).finally(() => go('#home'));
   });
   setupRecordings(host);
   allArt().then(items => {

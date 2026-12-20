@@ -59,6 +59,7 @@ export const recKeys = () => tx('rec', 'readonly', s => s.getAllKeys()).catch(()
 
 // ---------- Her artwork and letters (IndexedDB, this device only) ----------
 export const putArt = (k, v) => tx('art', 'readwrite', s => s.put(v, k));
+export const clearArt = () => tx('art', 'readwrite', s => s.clear());
 export const getArt = k => tx('art', 'readonly', s => s.get(k)).catch(() => null);
 export async function allArt() {
   try {
