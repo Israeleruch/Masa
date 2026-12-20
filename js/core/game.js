@@ -62,8 +62,6 @@ export function shell(host, { title, rounds, onExit, bg = '', layers = [], stage
   return g;
 }
 
-// Remove niqqud and cantillation marks (for known words shown bare at higher levels).
-export const bare = s => s.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
 
 // Big round choice buttons over the stage (numbers or short words).
 export function choices(stage, opts, onPick, cls = '') {

@@ -28,12 +28,15 @@ const TRAY = { x: 1000, y: 405 }, REG = { x: 860, y: 380 }, ME = { x: 1120, y: 7
 const BAKER_LOOK = { skin: 2, hairColor: 0, hair: 'bob', dress: 5 };
 const ROUNDS = 4;
 
+// Level 1: only 1-coins, one item, so paying is just counting.
+// Level 2: 1- and 2-coins, one item, and "pay another way".
+// Level 3: two items at once, and a round with change.
 function plan(lv) {
   const twoUp = () => pick(['croissant', 'baguette', 'cake']);   // a price you can pay two ways
   const pair = () => [pick(['croissant', 'baguette']), pick(['cookie', 'cake'])];
-  if (lv === 1) { const a = twoUp(); return [{ items: [a] }, { items: [a], other: true }, { items: [pick(KINDS)] }, { items: [twoUp()] }]; }
-  if (lv === 2) { const a = twoUp(); return [{ items: [a] }, { items: [a], other: true }, { items: pair() }, { items: pair() }]; }
+  if (lv === 1) return shuffle(KINDS).map(k => ({ items: [k] }));
   const a = twoUp();
+  if (lv === 2) return [{ items: [a] }, { items: [a], other: true }, { items: [pick(KINDS)] }, { items: [twoUp()] }];
   return [{ items: pair() }, { items: [a] }, { items: [a], other: true }, { change: true }];
 }
 
@@ -66,7 +69,7 @@ function scene(lv) {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('math'), look = get().profile.look || DEFAULT_LOOK;
+  const lv = level('add'), look = get().profile.look || DEFAULT_LOOK;
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: scene(lv), layers: ['me', 'flap', 'coinsL', 'goodsL'] });
   const { svg, L, crd, stage } = g;
   L('me').innerHTML = `<g transform="translate(${ME.x} ${ME.y}) scale(1.05)">${avatar(look, 'smile')}</g>`;
@@ -138,7 +141,7 @@ export function play(host, { onDone, onExit }) {
     busy = true; lastPay = pay;
     await sale(onTray);
     if (R.change) return askChange();
-    await g.win(r, 'math', misses, { x: ME.x, y: 480 });
+    await g.win(r, 'add', misses, { x: ME.x, y: 480 });
     next();
   }
 
@@ -165,7 +168,7 @@ export function play(host, { onDone, onExit }) {
       if (busy) return;
       if (+v === ans) {
         busy = true; b.classList.add('right'); L('flap').innerHTML = '';
-        await g.win(r, 'math', misses, { x: 600, y: 640 });
+        await g.win(r, 'add', misses, { x: 600, y: 640 });
         box.remove(); next();
       } else { misses++; anim(b, 'wob'); g.miss(); }
     }, 'side');
@@ -195,7 +198,7 @@ export function play(host, { onDone, onExit }) {
         ? [T.buy, T.more, GOODS[R.items[0]].name + '.', T.pay, ...T.way]
         : [T.buy, GOODS[R.items[0]].name, ...(R.items[1] ? [GOODS[R.items[1]].and] : [])];
       R.itemIdx = R.other ? 2 : 1;
-      fillWallet([1, 1, 1, 1, 1, 2, 2, 2, 2]);
+      fillWallet(lv === 1 ? [1, 1, 1, 1, 1] : [1, 1, 1, 1, 1, 2, 2, 2, 2]);
     }
     crd.set(R.words);
     say('Bonjour!');

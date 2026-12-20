@@ -3,8 +3,9 @@ const KEY = 'masa:v1';
 
 const fresh = () => ({
   profile: { name: '', home: '', look: null },
-  levels: { reading: 1, math: 1 },
-  streak: { reading: 0, math: 0 },
+  levels: { reading: 1, num: 1, add: 1 },   // reading; numbers (recognize, compare); adding
+  stats: {},             // { reading: [1,0,1,…] } the last answers per skill, 1 = right on the first try
+  wordTap: false,        // tapping a single word reads it aloud
   stickers: {},          // { 'paris/packing': true }
   seen: {},              // item mastery: { 'word:hat': [firstTryRight, needHelp] }
 });
@@ -17,7 +18,10 @@ function load() {
     if (!raw) return fresh();
     const s = JSON.parse(raw);
     const f = fresh();
-    return { ...f, ...s, profile: { ...f.profile, ...s.profile }, levels: { ...f.levels, ...s.levels }, streak: { ...f.streak, ...s.streak } };
+    const lv = { ...f.levels, ...s.levels };
+    if (s.levels && s.levels.math && !s.levels.num) { lv.num = s.levels.math; lv.add = s.levels.math; }   // older single math level
+    delete lv.math; delete s.streak;
+    return { ...f, ...s, profile: { ...f.profile, ...s.profile }, levels: lv };
   } catch { return fresh(); }
 }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }

@@ -68,7 +68,7 @@ export function play(host, { onDone, onExit }) {
 
   // Word wall: tap to hear; she copies it herself.
   wall.innerHTML = (lv === 3 ? [] : T.wall).map(w => `<button class="wchip he">${w}</button>`).join('');
-  wall.addEventListener('click', e => { const b = e.target.closest('.wchip'); if (b) { unlock(); tts(b.textContent); anim(b, 'pressed'); } });
+  wall.addEventListener('click', e => { const b = e.target.closest('.wchip'); if (b && get().wordTap) { unlock(); tts(b.textContent); anim(b, 'pressed'); } });
 
   // Hear what you wrote. Invented spelling is fine; hearing it helps her notice.
   $('.readback', ui).addEventListener('click', () => { unlock(); tts(text); });

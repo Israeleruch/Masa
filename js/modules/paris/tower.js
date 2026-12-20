@@ -51,7 +51,7 @@ function city() {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('math'), look = get().profile.look || DEFAULT_LOOK;
+  const lv = level('num'), look = get().profile.look || DEFAULT_LOOK;
   const n = lv === 1 ? 3 : lv === 2 ? 4 : 5, max = lv === 3 ? 20 : 10;
   const nums = shuffle(Array.from({ length: max }, (_, i) => i + 1)).slice(0, n);
   const order = [...nums].sort((a, b) => b - a);          // biggest goes first, at the bottom
@@ -96,7 +96,7 @@ export function play(host, { onDone, onExit }) {
     await wait(300);
     L('stack').innerHTML = `<g class="real" opacity="0">${tower(600, BASE, n * PH / 318)}</g>`;
     const real = $('.real', svg); real.style.transition = 'opacity .8s'; requestAnimationFrame(() => real.setAttribute('opacity', '1'));
-    await g.win(0, 'math', misses, { x: 600, y: BASE - n * PH / 2 });
+    await g.win(0, 'num', misses, { x: 600, y: BASE - n * PH / 2 });
     ride();
   }
 

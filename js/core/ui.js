@@ -1,4 +1,5 @@
 // Shared pieces of every screen: the sentence card, bubbles, sparkles, labels, dragging.
+import { get } from './store.js';
 import { tts, line, sfx, unlock } from './audio.js';
 import { starPath } from '../art/draw.js';
 import { UI } from './he.js';
@@ -14,15 +15,15 @@ export function anim(el, cls) { el.classList.remove(cls); void el.getBoundingCli
 
 const SPEAKER = `<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 
-// The sentence card. Each word can be tapped to hear it; the whole sentence
-// unlocks only after a miss, so she reads first.
+// The sentence card. The whole sentence unlocks only after a miss, so she reads first.
+// Single words can be tapped to hear them only if the parent turned that on.
 export function card(host) {
   host.innerHTML = `<div class="card"><div class="sent" aria-live="polite"></div>
     <button class="spk" disabled aria-label="הַקְשִׁיבִי">${SPEAKER}</button></div>`;
   const sent = $('.sent', host), spk = $('.spk', host);
   let words = [];
   sent.addEventListener('click', e => {
-    const w = e.target.closest('.w'); if (!w) return;
+    const w = e.target.closest('.w'); if (!w || !get().wordTap) return;
     unlock(); tts(w.dataset.say || w.textContent); anim(w, 'say');
     setTimeout(() => w.classList.remove('say'), 900);
   });

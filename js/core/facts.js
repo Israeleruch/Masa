@@ -18,7 +18,7 @@ const REMEMBER = 'זוֹכֶרֶת?';
 const words = s => s.split(' ').map(w => `<button class="w">${esc(w)}</button>`).join(' ');
 function sayable(box) {
   box.addEventListener('click', e => {
-    const w = e.target.closest('.w'); if (!w) return;
+    const w = e.target.closest('.w'); if (!w || !get().wordTap) return;
     unlock(); tts(w.textContent); anim(w, 'say'); setTimeout(() => w.classList.remove('say'), 900);
   });
 }

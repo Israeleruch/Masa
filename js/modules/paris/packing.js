@@ -229,7 +229,7 @@ export function play(host, { onDone, onExit }) {
   async function win() {
     busy = true;
     const first = misses === 0;
-    record(R.kind === 'count' ? 'math' : 'reading', { firstTry: first, misses });
+    record(R.kind === 'count' ? 'num' : 'reading', { firstTry: first, misses });
     (R.tasks || []).forEach(t => seen('word:' + t.item, first));
     sfx.chime(); crd.light(); setMood('cheer'); burst(L('fxL'), 1122, 520, 16);
     const name = get().profile.name;

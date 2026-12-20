@@ -1,4 +1,5 @@
-// Paris, game 5: The museum. Main skill: addition with 2–3 addends, counting on, missing addend.
+// Paris, game 5: The museum. Main skill: adding 2–3 groups, by counting all, then counting on.
+// One big hall; each step opens the curtain on another group of paintings.
 // Art comes in lightly, with no task attached: hall signs and her own painting at the end.
 import { avatar, DEFAULT_LOOK, SKINS, HAIR_COLORS } from '../../art/draw.js';
 import { $, $$, esc, anim, wait, burst } from '../../core/ui.js';
@@ -10,11 +11,12 @@ import { shell, choices } from '../../core/game.js';
 const T = {
   title: 'הַמּוּזֵיאוֹן',
   halls: { portrait: 'דְּיוֹקָן', landscape: 'נוֹף', still: 'טֶבַע דּוֹמֵם' },
-  inHall: ['כַּמָּה', 'תְּמוּנוֹת', 'בָּאוּלָם?'],
-  soFar: ['כַּמָּה', 'תְּמוּנוֹת', 'רָאִינוּ', 'עַד', 'עַכְשָׁו?'],
-  door: (seen, n) => ['כָּאן', 'יֵשׁ', String(seen), 'תְּמוּנוֹת.', '\n', 'בִּשְׁנֵי', 'הָאוּלָמוֹת', 'יַחַד', 'יֵשׁ', String(n) + '.', '\n', 'כַּמָּה', 'מֵאֲחוֹרֵי', 'הַדֶּלֶת?'],
+  first: ['כַּמָּה', 'תְּמוּנוֹת', 'אַתְּ', 'רוֹאָה?'],
+  now: ['כַּמָּה', 'תְּמוּנוֹת', 'יֵשׁ', 'עַכְשָׁו', 'בָּאוּלָם?'],
+  hidden: ['כַּמָּה', 'תְּמוּנוֹת', 'יֵשׁ', 'בָּאוּלָם,', '\n', 'גַּם', 'מֵאֲחוֹרֵי', 'הַוִּילוֹנוֹת?'],
+  soFar: 'עַד עַכְשָׁו',
   paint: ['צַיְּרִי', 'צִיּוּר', 'לַמּוּזֵיאוֹן!'], hang: 'תְּלִי בַּמּוּזֵיאוֹן',
-  ticket: 'כַּרְטִיס', done: 'אַתְּ צַיֶּרֶת!',
+  done: 'אַתְּ צַיֶּרֶת!',
 };
 const WALL = { portrait: '#a8455a', landscape: '#3f8f6b', still: '#3d5fa8' };
 
@@ -60,22 +62,52 @@ function frame(kind, v, x, y, extra = '', k = 1) {
     <rect x="-12" y="-12" width="${w + 24}" height="${h + 24}" rx="6" fill="#d9a441"/><rect x="-6" y="-6" width="${w + 12}" height="${h + 12}" fill="#b9832a"/>
     <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${art(kind, v, w, h)}${extra}</svg><g class="badge"></g></g>`;
 }
-function hallBg(kind, label) {
-  return `<rect x="-700" y="-500" width="2600" height="1800" fill="${WALL[kind]}"/>
+// The hall: a cream wall with one painted panel per group, a sign over each, and a curtain in front.
+function hallBg(groups) {
+  const m = groups.length, W = 1100 / m;
+  return `<rect x="-700" y="-500" width="2600" height="1800" fill="#f3e6cf"/>
     <rect x="-700" y="560" width="2600" height="700" fill="#c98b56"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${-700 + i * 200} 560 l-60 700" stroke="#b07440" stroke-width="3"/>`).join('')}
-    <rect x="-700" y="548" width="2600" height="14" fill="#e8c9a0"/>
-    <g transform="translate(600 70)"><rect x="-130" y="-34" width="260" height="66" rx="12" fill="#f4e4c1" stroke="#b9832a" stroke-width="5"/>
-      <text class="he" y="14" text-anchor="middle" direction="rtl" font-size="38" font-weight="800" fill="#3a2a1a">${esc(label)}</text></g>`;
+    <rect x="-700" y="548" width="2600" height="14" fill="#e8c9a0"/>` +
+    groups.map(({ kind }, i) => {
+      const cx = 1150 - W * (i + 0.5);
+      return `<rect x="${cx - W / 2 + 10}" y="120" width="${W - 20}" height="428" fill="${WALL[kind]}"/>
+      <g transform="translate(${cx} 72)"><rect x="-110" y="-30" width="220" height="58" rx="12" fill="#f4e4c1" stroke="#b9832a" stroke-width="5"/>
+      <text class="he" y="12" text-anchor="middle" direction="rtl" font-size="32" font-weight="800" fill="#3a2a1a">${esc(T.halls[kind])}</text></g>`;
+    }).join('');
+}
+function groupArt({ kind, n }, i, m) {
+  const W = 1100 / m, cx = 1150 - W * (i + 0.5), cols = 2, k = m === 2 ? 1.05 : 0.85, rh = m === 2 ? 195 : 165;
+  const rows = Math.ceil(n / cols), sp = (W - 40) / cols;
+  return Array.from({ length: n }, (_, j) => {
+    const r = Math.floor(j / cols), inRow = Math.min(cols, n - r * cols), c = j % cols;
+    return frame(kind, rand(12), cx - (c - (inRow - 1) / 2) * sp, 350 + (r - (rows - 1) / 2) * rh, '', k);
+  }).join('');
+}
+// A red curtain over one panel. The inner group is what moves (see the transform pitfall).
+function curtain(i, m) {
+  const W = 1100 / m, cx = 1150 - W * (i + 0.5), w = W - 20;
+  const folds = Array.from({ length: Math.round(w / 40) }, (_, f) => `<path d="M${-w / 2 + 20 + f * 40} 0 V428" stroke="#8f1f2c" stroke-width="6" opacity=".55"/>`).join('');
+  return `<g transform="translate(${cx} 120)"><g class="curt" data-i="${i}"><rect x="${-w / 2}" y="0" width="${w}" height="428" fill="#b8293a"/>${folds}
+    <rect x="${-w / 2}" y="0" width="${w}" height="26" fill="#d9a441"/></g></g>`;
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('math');
+  const lv = level('add');
   const kinds = shuffle(['portrait', 'landscape', 'still']);
-  const counts = lv === 1 ? [2 + rand(3), 2 + rand(3)] : lv === 2 ? [3 + rand(3), 2 + rand(3), 2 + rand(3)] : [3 + rand(3), 3 + rand(3), 2 + rand(3)];
-  const steps = lv === 1 ? ['hall', 'hall', 'paint'] : lv === 2 ? ['hall', 'hall', 'hall', 'paint'] : ['hall', 'hall', 'door', 'paint'];
-  const g = shell(host, { title: T.title, rounds: steps.length, onExit, layers: ['room', 'who'] });
+  // Level 1: two groups, everything stays in view. Level 2: three groups and a "so far" sign.
+  // Level 3: three groups; the curtains close again, so earlier groups are remembered.
+  const counts = lv === 1 ? [2 + rand(3), 2 + rand(3)] : lv === 2 ? [2 + rand(3), 2 + rand(3), 2 + rand(2)] : [3 + rand(2), 2 + rand(3), 2 + rand(3)];
+  const groups = counts.map((n, i) => ({ kind: kinds[i], n })), m = groups.length;
+  const steps = [...groups.map(() => 'group'), 'paint'];
+  const g = shell(host, { title: T.title, rounds: steps.length, onExit, layers: ['room', 'arts', 'curts', 'who'] });
   const { svg, L, crd, stage } = g;
   let s = 0, total = 0, misses = 0, busy = false, box = null;
+
+  L('room').innerHTML = hallBg(groups);
+  L('arts').innerHTML = groups.map((gr, i) => `<g class="grp" data-i="${i}">${groupArt(gr, i, m)}</g>`).join('');
+  L('curts').innerHTML = groups.map((_, i) => curtain(i, m)).join('');
+  const curt = i => $(`.curt[data-i="${i}"]`, svg);
+  const setCurt = (i, open) => { const c = curt(i); c.style.transition = 'transform .9s ease-in-out'; c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'top'; c.style.transform = open ? 'scaleY(0.06)' : 'scaleY(1)'; };
 
   const ask = (ans, onRight) => {
     const opts = shuffle([ans, ...shuffle([ans - 2, ans - 1, ans + 1, ans + 2].filter(v => v > 0)).slice(0, 2)]);
@@ -87,53 +119,38 @@ export function play(host, { onDone, onExit }) {
     });
   };
 
-  function hall(i) {
-    const kind = kinds[i], n = counts[i], before = total;
-    const xs = Array.from({ length: n }, (_, k) => 600 + (k - (n - 1) / 2) * Math.min(250, 1000 / n));
-    L('room').innerHTML = hallBg(kind, T.halls[kind]) + xs.map(x => frame(kind, rand(12), x, 320, '', n <= 3 ? 1.4 : n <= 4 ? 1.2 : 1)).join('') +
-      (i > 0 ? `<g transform="translate(110 640) rotate(-8)"><rect x="-80" y="-48" width="160" height="96" rx="10" fill="#fff" stroke="#ff5a4e" stroke-width="4" stroke-dasharray="8 6"/>
-        <text class="he" y="-12" text-anchor="middle" direction="rtl" font-size="22" font-weight="700" fill="#ff5a4e">${T.ticket}</text>
-        <text y="36" text-anchor="middle" font-size="48" font-weight="800" fill="#16204a" font-family="Rubik">${before}</text></g>` : '');
-    crd.set(i === 0 ? T.inHall : T.soFar);
-    // Tapping a painting counts it; after the first hall, counting goes on from the ticket.
-    let c = before;
-    $$('.paint', L('room')).forEach(p => p.addEventListener('click', () => {
-      if ($('.badge', p).innerHTML) return;
-      c++; sfx.pop();
-      $('.badge', p).innerHTML = `<circle cx="0" cy="0" r="26" fill="#ffd166" stroke="#fff" stroke-width="4"/><text y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#16204a" font-family="Rubik">${c}</text>`;
-    }));
-    ask(before + n, async () => { total = before + n; await g.win(s, 'math', misses, { x: 600, y: 320 }); next(); });
-  }
+  // Tapping a painting puts a number on it. Levels 1–2 count everything in view from 1;
+  // level 3 goes on from what is behind the closed curtains.
+  let c = 0;
+  svg.addEventListener('click', e => {
+    const p = e.target.closest('.paint'); if (!p || !p.closest('.grp.open') || $('.badge', p).innerHTML) return;
+    c++; sfx.pop();
+    $('.badge', p).innerHTML = `<circle cx="0" cy="0" r="26" fill="#ffd166" stroke="#fff" stroke-width="4"/><text y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#16204a" font-family="Rubik">${c}</text>`;
+  });
+  const clearBadges = () => $$('.badge', svg).forEach(b => { b.innerHTML = ''; });
 
-  function door(i) {
-    const kind = kinds[i], seen = counts[i], hidden = 2 + rand(4), sum = seen + hidden;
-    const xs = Array.from({ length: seen }, (_, k) => 400 + (k - (seen - 1) / 2) * Math.min(170, 600 / seen));
-    L('room').innerHTML = hallBg(kind, T.halls[kind]) + xs.map(x => frame(kind, rand(12), x, 290)).join('') +
-      `<g class="door" transform="translate(940 560)"><rect x="-120" y="-400" width="240" height="400" rx="10" fill="#5b3a29"/><g class="behind"></g>
-        <g class="leaf"><rect x="-108" y="-388" width="216" height="388" fill="#8a5a3b"/><rect x="-90" y="-370" width="80" height="150" rx="6" fill="none" stroke="#6e4429" stroke-width="5"/><rect x="10" y="-370" width="80" height="150" rx="6" fill="none" stroke="#6e4429" stroke-width="5"/><circle cx="80" cy="-190" r="9" fill="#ffd166"/></g></g>`;
-    L('who').innerHTML = `<g transform="translate(1110 700) scale(1)">${avatar({ skin: 3, hairColor: 0, hair: 'bob', dress: 5 }, 'smile')}<rect x="-30" y="-176" width="60" height="16" rx="6" fill="#16204a"/><rect x="-30" y="-166" width="76" height="8" rx="4" fill="#16204a"/></g>`;
-    crd.set(T.door(seen, sum));
-    // The same story as a picture: [here] + [behind the door] = [both halls].
-    const icon = (x, y) => `<rect x="${x - 13}" y="${y - 17}" width="26" height="34" rx="3" fill="#d9a441"/><rect x="${x - 9}" y="${y - 13}" width="18" height="26" fill="#cfeaff"/>`;
-    const w = seen * 34;
-    L('who').insertAdjacentHTML('beforeend', `<g transform="translate(${470 - w / 2} 492)">
-      <rect x="-24" y="-40" width="${w + 330}" height="80" rx="40" fill="#fff" opacity=".95"/>
-      ${Array.from({ length: seen }, (_, k) => icon(k * 34 + 8, 0)).join('')}
-      <text x="${w + 22}" y="16" text-anchor="middle" font-size="44" font-weight="800" fill="#16204a" font-family="Rubik">+</text>
-      <g transform="translate(${w + 78} 0)"><rect x="-22" y="-32" width="44" height="64" rx="4" fill="#8a5a3b"/><text y="16" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Rubik">?</text></g>
-      <text x="${w + 136}" y="16" text-anchor="middle" font-size="44" font-weight="800" fill="#16204a" font-family="Rubik">=</text>
-      <g transform="translate(${w + 220} 0)"><circle r="32" fill="#ffd166"/><text y="15" text-anchor="middle" font-size="40" font-weight="800" fill="#16204a" font-family="Rubik">${sum}</text></g></g>`);
-    const open = () => {
-      $('.leaf', svg).style.display = 'none';
-      $('.behind', svg).innerHTML = `<rect x="-108" y="-388" width="216" height="388" fill="${WALL[kind]}"/>` +
-        Array.from({ length: hidden }, (_, k) => `<rect x="${-86 + (k % 3) * 62}" y="${-360 + Math.floor(k / 3) * 90}" width="46" height="64" rx="4" fill="#d9a441"/><rect x="${-80 + (k % 3) * 62}" y="${-354 + Math.floor(k / 3) * 90}" width="34" height="52" fill="#cfeaff"/>`).join('');
-    };
-    ask(hidden, async () => { open(); sfx.chime(); await wait(900); total = sum; await g.win(s, 'math', misses, { x: 940, y: 360 }); L('who').innerHTML = ''; next(); });
+  async function group(i) {
+    busy = true; box?.remove(); box = null;
+    if (lv === 3 && i > 0) { setCurt(i - 1, false); $(`.grp[data-i="${i - 1}"]`, svg).classList.remove('open'); await wait(900); }
+    clearBadges(); c = lv === 3 ? total : 0;
+    setCurt(i, true); $(`.grp[data-i="${i}"]`, svg).classList.add('open'); sfx.zip?.();
+    await wait(800);
+    crd.set(i === 0 ? T.first : lv === 3 ? T.hidden : T.now);
+    busy = false;
+    const ans = total + groups[i].n;
+    ask(ans, async () => {
+      total = ans;
+      await g.win(s, 'add', misses, { x: 1150 - (1100 / m) * (i + 0.5), y: 320 });
+      if (lv === 2) L('who').innerHTML = `<g transform="translate(110 640) rotate(-6)"><rect x="-84" y="-50" width="168" height="100" rx="12" fill="#fff" stroke="#3d7bff" stroke-width="4"/>
+        <text class="he" y="-14" text-anchor="middle" direction="rtl" font-size="24" font-weight="700" fill="#3d7bff">${T.soFar}</text>
+        <text y="36" text-anchor="middle" font-size="48" font-weight="800" fill="#16204a" font-family="Rubik">${total}</text></g>`;
+      next();
+    });
   }
 
   function paint() {
     box?.remove(); L('who').innerHTML = '';
-    L('room').innerHTML = hallBg(kinds[0], T.halls[kinds[0]]);
+    L('arts').innerHTML = ''; L('curts').innerHTML = '';
     crd.set(T.paint); line('paintIntro');
     const cols = ['#16204a', '#ff5a4e', '#ffc531', '#36b87a', '#3d7bff', '#ff7fb0', '#ffffff'];
     const div = document.createElement('div');
@@ -164,13 +181,11 @@ export function play(host, { onDone, onExit }) {
     busy = false; misses = 0; s++;
     if (s >= steps.length) return;
     g.dots(s);
-    const st = steps[s];
-    if (st === 'hall') hall(s);
-    else if (st === 'door') door(s);
+    if (steps[s] === 'group') group(s);
     else paint();
   }
 
   line('museumIntro');
-  g.dots(0); hall(0);
+  g.dots(0); group(0);
 }
 

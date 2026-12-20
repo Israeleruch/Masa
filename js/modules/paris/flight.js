@@ -20,7 +20,7 @@ const T = {
   landed: 'נָחַתְנוּ בְּפָּרִיז!',
 };
 const ROUNDS = 5;
-const FX0 = 150, FX1 = 1090, SEAT_Y = { window: 330, aisle: 410 }, WALK_Y = 560, DOOR = { x: 96, y: WALK_Y };
+const FX0 = 150, FX1 = 1090, SEAT_Y = { window: 348, aisle: 426 }, WALK_Y = 560, DOOR = { x: 96, y: WALK_Y };
 
 function cabin(n) {
   const xs = Array.from({ length: n }, (_, i) => FX0 + (FX1 - FX0) * (i + 0.5) / n);
@@ -33,8 +33,8 @@ function cabin(n) {
       <rect x="${-w / 2 + 4}" y="22" width="${w - 8}" height="9" rx="4" fill="#2f55bf"/>
       <g class="sitter"></g>
     </g>`).join('')).join('');
-  const windows = xs.map(x => `<ellipse cx="${x}" cy="262" rx="${Math.min(16, w / 3)}" ry="11" fill="#bfe6ff" stroke="#fff" stroke-width="3"/>`).join('');
-  const nums = xs.map((x, i) => `<g class="num" data-row="${i + 1}" transform="translate(${x} 296)"><text class="he" text-anchor="middle" font-size="${n > 12 ? 22 : 28}" font-weight="700" fill="#16204a" y="8">${i + 1}</text></g>`).join('');
+  const windows = xs.map(x => `<ellipse cx="${x}" cy="247" rx="${Math.min(16, w / 3)}" ry="10" fill="#bfe6ff" stroke="#fff" stroke-width="3"/>`).join('');
+  const nums = xs.map((x, i) => `<g class="num" data-row="${i + 1}" transform="translate(${x} 288)"><text class="he" text-anchor="middle" font-size="${n > 12 ? 32 : 40}" font-weight="800" fill="#16204a" y="${n > 12 ? 11 : 14}">${i + 1}</text></g>`).join('');
   return { xs, svg: `
     <rect x="-700" y="-500" width="2600" height="1800" fill="#9fd7ff"/>
     <ellipse cx="200" cy="120" rx="140" ry="40" fill="#fff" opacity=".8"/><ellipse cx="980" cy="100" rx="170" ry="44" fill="#fff" opacity=".8"/>
@@ -52,7 +52,7 @@ function randomLook() {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('math'), n = lv === 1 ? 10 : 20;
+  const lv = level('num'), n = lv === 1 ? 10 : 20;
   const C = cabin(n);
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: C.svg, layers: ['paxL'] });
   const { svg, L, crd } = g;
@@ -103,7 +103,7 @@ export function play(host, { onDone, onExit }) {
       await glide(pax, { x, y: DOOR.y }, { x, y: SEAT_Y[type] + 40 }, 300, ' scale(.8)');
       pax.remove(); taken.add(row + type);
       $('.sitter', s).innerHTML = `<circle cy="-4" r="15" fill="${SKINS[R.look.skin] || SKINS[0]}"/><path d="M-15 -6 Q-15 -22 0 -22 Q15 -22 15 -6 Q8 -14 0 -13 Q-8 -14 -15 -6Z" fill="${HAIR_COLORS[R.look.hairColor] || HAIR_COLORS[1]}"/>`;
-      await g.win(r, 'math', misses, { x, y: SEAT_Y[type] });
+      await g.win(r, 'num', misses, { x, y: SEAT_Y[type] });
       r++;
       if (r >= ROUNDS) return fly();
       startRound();

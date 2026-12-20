@@ -6,16 +6,15 @@ import { $, $$, anim, wait } from '../../core/ui.js';
 import { sfx, line } from '../../core/audio.js';
 import { level, record, shuffle } from '../../core/level.js';
 import { get } from '../../core/store.js';
-import { shell, bare } from '../../core/game.js';
+import { shell } from '../../core/game.js';
 
-// {S} = the child's name, or "you"; {P} = "she", or "you". Present tense reads the same for both.
-// Words in [brackets] are known words shown without niqqud at level 3.
+// Told to her, in second person.
 const PAGES = [
-  ['{S} נוֹחֶתֶת בְּפָּרִיז.', 'עַכְשָׁו {P} תַּיֶּרֶת!', 'בַּחוּץ קַר, וְיוֹרֵד [שֶׁלֶג] קַל.'],
-  ['בַּמָּלוֹן {P} פּוֹרֶקֶת אֶת הָאֲרִיזוֹת.', 'הַכּוֹבַע וְהַצָּעִיף יוֹצְאִים מֵהַתִּיק.', 'עַכְשָׁו אֶפְשָׁר לָצֵאת לְסִיּוּר!'],
-  ['{S} הוֹלֶכֶת לְיַד הַנָּהָר.', 'עַל [הַמַּיִם] שָׁטָה סִירָה קְטַנָּה.', 'הַסִּיּוּר מַתְחִיל!'],
-  ['פִּתְאוֹם {P} רוֹאָה מִגְדָּל גָּבוֹהַּ.', 'זֶה מִגְדַּל אַיְפֶל!', 'הוּא גָּבוֹהַּ יוֹתֵר מִכָּל [הַבָּתִים].'],
-  ['בְּסוֹף הַסִּיּוּר {P} אוֹכֶלֶת קְרוּאָסוֹן כָּשֵׁר.', 'הוּא חַם וְטָעִים.', 'מָחָר {P} הוֹלֶכֶת לַמַּאֲפִיָּה!'],
+  ['אַתְּ נוֹחֶתֶת בְּפָּרִיז.', 'עַכְשָׁו אַתְּ תַּיֶּרֶת!', 'בַּחוּץ קַר, וְיוֹרֵד שֶׁלֶג קַל.'],
+  ['בַּמָּלוֹן אַתְּ פּוֹרֶקֶת אֶת הָאֲרִיזוֹת.', 'הַכּוֹבַע וְהַצָּעִיף יוֹצְאִים מֵהַתִּיק.', 'עַכְשָׁו אֶפְשָׁר לָצֵאת לְסִיּוּר!'],
+  ['אַתְּ הוֹלֶכֶת לְיַד הַנָּהָר.', 'עַל הַמַּיִם שָׁטָה סִירָה קְטַנָּה.', 'הַסִּיּוּר מַתְחִיל!'],
+  ['פִּתְאוֹם אַתְּ רוֹאָה מִגְדָּל גָּבוֹהַּ.', 'זֶה מִגְדַּל אַיְפֶל!', 'הוּא גָּבוֹהַּ יוֹתֵר מִכָּל הַבָּתִים.'],
+  ['בְּסוֹף הַסִּיּוּר אַתְּ אוֹכֶלֶת קְרוּאָסוֹן כָּשֵׁר.', 'הוּא חַם וְטָעִים.', 'מָחָר אַתְּ הוֹלֶכֶת לַמַּאֲפִיָּה!'],
 ];
 const ORDER_Q = ['גְּעִי', 'בַּתְּמוּנוֹת', 'לְפִי', 'הַסֵּדֶר.'];
 const TITLE = 'מַגִּיעִים';
@@ -57,14 +56,13 @@ const SCENES = [
 ];
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('reading'), look = get().profile.look || DEFAULT_LOOK, name = get().profile.name;
-  const S = name || 'אַתְּ', P = name ? 'הִיא' : 'אַתְּ';
+  const lv = level('reading'), look = get().profile.look || DEFAULT_LOOK;
   const g = shell(host, { title: TITLE, rounds: PAGES.length + 1, onExit, layers: ['pic', 'thumbs'] });
   const { L, crd, stage } = g;
   stage.insertAdjacentHTML('beforeend', `<button class="turn next" aria-label="הַלְאָה">${NEXT}</button><button class="turn prev" aria-label="אָחוֹרָה">${PREV}</button>`);
   const nextB = $('.turn.next', stage), prevB = $('.turn.prev', stage);
 
-  const words = s => s.replace('{S}', S).replace('{P}', P).replace(/\[([^\]]+)\]/g, (m, w) => (lv >= 3 ? bare(w) : w)).split(' ');
+  const words = s => s.split(' ');
   let page = 0;
 
   function show() {

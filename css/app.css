@@ -215,7 +215,10 @@ svg{display:block}
 .recs .txt{font-size:20px}
 .ctl{display:flex;gap:6px}
 .lv{display:flex;align-items:center;gap:8px;margin:8px 0}
-.lv span{width:70px;font-weight:700}
+.lv{flex-wrap:wrap}
+.lv > span{width:170px;font-weight:700;display:flex;flex-direction:column}
+.lv > span small{font-weight:400;font-size:.8em}
+.lv .lvstat{margin-inline-start:10px}
 .seg.on{background:var(--blue);color:#fff}
 .stks{display:flex;gap:8px;flex-wrap:wrap}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}

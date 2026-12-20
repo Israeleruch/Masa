@@ -1,21 +1,17 @@
-// Separate levels for reading and math. Three first-try successes in a row move up;
-// two misses on the same item move down. Levels run 1–3.
+// Three levels: reading, numbers (recognize, compare) and adding. Levels change only in the
+// parents' corner. Each answer is logged so the parent can see how it is going.
 import { get, update } from './store.js';
 
 export const level = skill => get().levels[skill] || 1;
 
-export function record(skill, { firstTry, misses }) {
-  let changed = 0;
+export function record(skill, { firstTry }) {
   update(s => {
-    if (firstTry) {
-      s.streak[skill] = (s.streak[skill] || 0) + 1;
-      if (s.streak[skill] >= 3 && s.levels[skill] < 3) { s.levels[skill]++; s.streak[skill] = 0; changed = 1; }
-    } else {
-      s.streak[skill] = 0;
-      if (misses >= 2 && s.levels[skill] > 1) { s.levels[skill]--; changed = -1; }
-    }
+    s.stats = s.stats || {};
+    const a = (s.stats[skill] = s.stats[skill] || []);
+    a.push(firstTry ? 1 : 0);
+    if (a.length > 10) a.splice(0, a.length - 10);
   });
-  return changed;
+  return 0;
 }
 
 // Track words and facts: items that needed help come back more often.

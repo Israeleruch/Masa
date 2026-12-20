@@ -180,6 +180,12 @@ function passport(done) {
 }
 
 // ---------- Parent corner (for adults: plain Hebrew) ----------
+const SKILLS = [
+  ['reading', 'קריאה', 'אורזים, מגיעים, מכתב'],
+  ['num', 'מספרים', 'טיסה, מגדל, ספירת חולצות'],
+  ['add', 'חיבור', 'מאפייה, מוזיאון'],
+];
+
 export function parent(host) {
   const s = get();
   host.innerHTML = `
@@ -204,8 +210,9 @@ export function parent(host) {
         </section>
 
         <section><h2>רמות</h2>
-          <p class="hint">הרמות משתנות לבד לפי ההצלחות. כאן אפשר לכוון ידנית.</p>
-          ${['reading', 'math'].map(k => `<div class="lv" data-k="${k}"><span>${k === 'reading' ? 'קריאה' : 'חשבון'}</span>${[1, 2, 3].map(n => `<button class="btn seg ${s.levels[k] === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>`).join('')}
+          <p class="hint">הרמות לא משתנות לבד, רק כאן. ליד כל רמה: כמה מעשר התשובות האחרונות היו נכונות בניסיון הראשון.</p>
+          ${SKILLS.map(([k, name, what]) => { const a = (s.stats || {})[k] || []; return `<div class="lv" data-k="${k}"><span>${name}<small class="hint">${what}</small></span>${[1, 2, 3].map(n => `<button class="btn seg ${s.levels[k] === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}<small class="hint lvstat">${a.length ? `${a.reduce((x, y) => x + y, 0)} מתוך ${a.length}` : 'עוד אין תשובות'}</small></div>`; }).join('')}
+          <label class="tog"><input type="checkbox" id="pc-wordtap" ${s.wordTap ? 'checked' : ''}> לחיצה על מילה מקריאה אותה</label>
         </section>
 
         <section><h2>הציורים והמכתבים שלה</h2>
@@ -223,10 +230,11 @@ export function parent(host) {
   $('#pc-name', host).addEventListener('input', e => update(st => { st.profile.name = e.target.value.trim(); }));
   $('#pc-home', host).addEventListener('input', e => update(st => { st.profile.home = e.target.value.trim(); }));
   $('#pc-look', host).addEventListener('click', () => go('#dress'));
+  $('#pc-wordtap', host).addEventListener('change', e => update(st => { st.wordTap = e.target.checked; }));
   $('#pc-unlock', host).addEventListener('change', e => update(st => { st.unlockAll = e.target.checked; }));
   $$('.lv', host).forEach(row => row.addEventListener('click', e => {
     const b = e.target.closest('.seg'); if (!b) return;
-    update(st => { st.levels[row.dataset.k] = +b.dataset.n; st.streak[row.dataset.k] = 0; });
+    update(st => { st.levels[row.dataset.k] = +b.dataset.n; });
     $$('.seg', row).forEach(x => x.classList.toggle('on', x === b));
   }));
   const rb = $('#pc-reset', host); let armed = false;
