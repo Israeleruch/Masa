@@ -1,6 +1,6 @@
 // Offline support: keeps the app working without internet once it has loaded.
 // Bump VERSION whenever files change, so the iPad picks up the new version.
-const VERSION = 'masa-v10';
+const VERSION = 'masa-v11';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/screens.js', 'js/core/he.js', 'js/core/store.js', 'js/core/audio.js', 'js/core/level.js', 'js/core/ui.js',

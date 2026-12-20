@@ -14,7 +14,6 @@ const T = {
   first: ['כַּמָּה', 'תְּמוּנוֹת', 'אַתְּ', 'רוֹאָה?'],
   now: ['כַּמָּה', 'תְּמוּנוֹת', 'יֵשׁ', 'עַכְשָׁו', 'בָּאוּלָם?'],
   hidden: ['כַּמָּה', 'תְּמוּנוֹת', 'יֵשׁ', 'בָּאוּלָם,', '\n', 'גַּם', 'מֵאֲחוֹרֵי', 'הַוִּילוֹנוֹת?'],
-  soFar: 'עַד עַכְשָׁו',
   paint: ['צַיְּרִי', 'צִיּוּר', 'לַמּוּזֵיאוֹן!'], hang: 'תְּלִי בַּמּוּזֵיאוֹן',
   done: 'אַתְּ צַיֶּרֶת!',
 };
@@ -94,12 +93,13 @@ function curtain(i, m) {
 export function play(host, { onDone, onExit }) {
   const lv = level('add');
   const kinds = shuffle(['portrait', 'landscape', 'still']);
-  // Level 1: two groups, everything stays in view. Level 2: three groups and a "so far" sign.
-  // Level 3: three groups; the curtains close again, so earlier groups are remembered.
+  // Level 1: two groups; earlier groups stay in view, with their number on the floor below.
+  // Level 2: three groups; the earlier curtain closes and shows its number, so she counts on.
+  // Level 3: three groups; the earlier curtain closes with no number, so she remembers.
   const counts = lv === 1 ? [2 + rand(3), 2 + rand(3)] : lv === 2 ? [2 + rand(3), 2 + rand(3), 2 + rand(2)] : [3 + rand(2), 2 + rand(3), 2 + rand(3)];
   const groups = counts.map((n, i) => ({ kind: kinds[i], n })), m = groups.length;
   const steps = [...groups.map(() => 'group'), 'paint'];
-  const g = shell(host, { title: T.title, rounds: steps.length, onExit, layers: ['room', 'arts', 'curts', 'who'] });
+  const g = shell(host, { title: T.title, rounds: steps.length, onExit, layers: ['room', 'arts', 'curts', 'nums', 'who'] });
   const { svg, L, crd, stage } = g;
   let s = 0, total = 0, misses = 0, busy = false, box = null;
 
@@ -119,8 +119,7 @@ export function play(host, { onDone, onExit }) {
     });
   };
 
-  // Tapping a painting puts a number on it. Levels 1–2 count everything in view from 1;
-  // level 3 goes on from what is behind the closed curtains.
+  // Tapping a painting puts a number on it, always from 1, so it never gives away a hidden total.
   let c = 0;
   svg.addEventListener('click', e => {
     const p = e.target.closest('.paint'); if (!p || !p.closest('.grp.open') || $('.badge', p).innerHTML) return;
@@ -129,28 +128,34 @@ export function play(host, { onDone, onExit }) {
   });
   const clearBadges = () => $$('.badge', svg).forEach(b => { b.innerHTML = ''; });
 
+  const plaque = (i, y) => {
+    const W = 1100 / m, cx = 1150 - W * (i + 0.5);
+    L('nums').insertAdjacentHTML('beforeend', `<g transform="translate(${cx} ${y})"><rect x="-56" y="-44" width="112" height="88" rx="16" fill="#fff" stroke="#d9a441" stroke-width="6"/>
+      <text y="22" text-anchor="middle" font-size="62" font-weight="800" fill="#16204a" font-family="Rubik">${groups[i].n}</text></g>`);
+  };
+
   async function group(i) {
     busy = true; box?.remove(); box = null;
-    if (lv === 3 && i > 0) { setCurt(i - 1, false); $(`.grp[data-i="${i - 1}"]`, svg).classList.remove('open'); await wait(900); }
-    clearBadges(); c = lv === 3 ? total : 0;
+    if (i > 0) {
+      if (lv === 1) plaque(i - 1, 615);
+      else { setCurt(i - 1, false); $(`.grp[data-i="${i - 1}"]`, svg).classList.remove('open'); await wait(900); if (lv === 2) plaque(i - 1, 334); }
+    }
+    clearBadges(); c = 0;
     setCurt(i, true); $(`.grp[data-i="${i}"]`, svg).classList.add('open'); sfx.zip?.();
     await wait(800);
-    crd.set(i === 0 ? T.first : lv === 3 ? T.hidden : T.now);
+    crd.set(i === 0 ? T.first : lv === 1 ? T.now : T.hidden);
     busy = false;
     const ans = total + groups[i].n;
     ask(ans, async () => {
       total = ans;
       await g.win(s, 'add', misses, { x: 1150 - (1100 / m) * (i + 0.5), y: 320 });
-      if (lv === 2) L('who').innerHTML = `<g transform="translate(110 640) rotate(-6)"><rect x="-84" y="-50" width="168" height="100" rx="12" fill="#fff" stroke="#3d7bff" stroke-width="4"/>
-        <text class="he" y="-14" text-anchor="middle" direction="rtl" font-size="24" font-weight="700" fill="#3d7bff">${T.soFar}</text>
-        <text y="36" text-anchor="middle" font-size="48" font-weight="800" fill="#16204a" font-family="Rubik">${total}</text></g>`;
       next();
     });
   }
 
   function paint() {
     box?.remove(); L('who').innerHTML = '';
-    L('arts').innerHTML = ''; L('curts').innerHTML = '';
+    L('arts').innerHTML = ''; L('curts').innerHTML = ''; L('nums').innerHTML = '';
     crd.set(T.paint); line('paintIntro');
     const cols = ['#16204a', '#ff5a4e', '#ffc531', '#36b87a', '#3d7bff', '#ff7fb0', '#ffffff'];
     const div = document.createElement('div');
