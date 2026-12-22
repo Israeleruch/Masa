@@ -3,7 +3,8 @@
 // purchase is shown, prices start as coin pictures, and change is something she watches happen.
 import { avatar, DEFAULT_LOOK, pastry, coin } from '../../art/draw.js';
 import { $, $$, svgPt, glide, anim, wait, burst, label } from '../../core/ui.js';
-import { sfx, tts, line } from '../../core/audio.js';
+import { sfx, tts, line, unlock } from '../../core/audio.js';
+import { UI } from '../../core/he.js';
 import { level, pick, shuffle, rand } from '../../core/level.js';
 import { get } from '../../core/store.js';
 import { shell, choices } from '../../core/game.js';
@@ -14,7 +15,7 @@ const T = {
   have: ['יֵשׁ', 'לָךְ'], coins: 'מַטְבְּעוֹת.', left: ['כַּמָּה', 'מַטְבְּעוֹת', 'נִשְׁאֲרוּ?'],
   costs: ['הַקְּרוּאָסוֹן', 'עוֹלֶה', '2', 'מַטְבְּעוֹת.'], paid: ['שִׁלַּמְנוּ', '2', 'מַטְבְּעוֹת.'],
   yourTurn: ['עַכְשָׁו', 'תּוֹרֵךְ!'], again: 'עוֹד פַּעַם', go: 'מַתְחִילִים!',
-  tooMuch: 'זֶה יוֹתֵר מִדַּי!', otherWay: 'בְּדֶרֶךְ אַחֶרֶת!', kosher: 'כָּשֵׁר', done: 'קָנִית בְּפָּרִיז!',
+  tooMuch: 'זֶה יוֹתֵר מִדַּי!', notEnough: 'עוֹד לֹא מַסְפִּיק.', otherWay: 'בְּדֶרֶךְ אַחֶרֶת!', kosher: 'כָּשֵׁר', done: 'קָנִית בְּפָּרִיז!',
 };
 const GOODS = {
   cookie: { name: 'עוּגִיָּה', and: 'וְעוּגִיָּה', price: 1 },
@@ -71,6 +72,12 @@ function scene(lv) {
 export function play(host, { onDone, onExit }) {
   const lv = level('add'), look = get().profile.look || DEFAULT_LOOK;
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: scene(lv), layers: ['me', 'flap', 'coinsL', 'goodsL'] });
+  // She pays by putting coins on the tray and pressing "done": the sum is checked only then.
+  const doneBtn = document.createElement('button');
+  doneBtn.className = 'donebtn he'; doneBtn.hidden = true; doneBtn.textContent = UI.done;
+  g.stage.append(doneBtn);
+  const showDone = () => { doneBtn.hidden = busy || !onTray.length; };
+  doneBtn.addEventListener('click', () => { if (!busy && onTray.length) { unlock(); check(); } });
   const { svg, L, crd, stage } = g;
   L('me').innerHTML = `<g transform="translate(${ME.x} ${ME.y}) scale(1.05)">${avatar(look, 'smile')}</g>`;
   const P = plan(lv);
@@ -97,7 +104,7 @@ export function play(host, { onDone, onExit }) {
       try { el.setPointerCapture(e.pointerId); } catch {}
       if (onTray.includes(el)) {     // tap a coin on the tray to take it back
         onTray = onTray.filter(c => c !== el);
-        glide(el, cur(el), { x: +el.dataset.x, y: +el.dataset.y }, 250); sfx.pop(); return;
+        glide(el, cur(el), { x: +el.dataset.x, y: +el.dataset.y }, 250); sfx.pop(); showDone(); return;
       }
       d = { p0: svgPt(svg, e), o: cur(el) };
     });
@@ -113,7 +120,7 @@ export function play(host, { onDone, onExit }) {
         const i = onTray.length;
         onTray.push(el); sfx.pop();
         glide(el, cur(el), { x: TRAY.x - 60 + (i % 5) * 30, y: TRAY.y - 6 - Math.floor(i / 5) * 14 }, 200);
-        check();
+        showDone();
       } else glide(el, cur(el), { x: +el.dataset.x, y: +el.dataset.y }, 250);
     });
   }
@@ -121,12 +128,17 @@ export function play(host, { onDone, onExit }) {
 
   function returnCoins() {
     onTray.forEach(c => glide(c, cur(c), { x: +c.dataset.x, y: +c.dataset.y }, 350));
-    onTray = [];
+    onTray = []; showDone();
   }
 
   async function check() {
     const price = R.price, sum = traySum();
-    if (sum < price) return;
+    doneBtn.hidden = true;
+    if (sum < price) {
+      misses++; g.miss('notEnough', T.notEnough);
+      if (misses >= 2) crd.hint(R.itemIdx);
+      showDone(); return;
+    }
     if (sum > price) {
       misses++; busy = true; await wait(300); returnCoins(); g.miss('tooMuch', T.tooMuch);
       if (misses >= 2) crd.hint(R.itemIdx);
@@ -183,7 +195,7 @@ export function play(host, { onDone, onExit }) {
   }
 
   function start() {
-    R = { ...P[r] }; misses = 0; busy = false;
+    R = { ...P[r] }; misses = 0; busy = false; doneBtn.hidden = true;
     L('goodsL').innerHTML = ''; L('flap').innerHTML = '';
     g.dots(r);
     if (R.change) {

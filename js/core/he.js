@@ -54,6 +54,7 @@ export const LINES = [
   { sec: BK, key: 'demoPaid', text: 'שִׁלַּמְנוּ 2 מַטְבְּעוֹת.' },
   { sec: BK, key: 'yourTurn', text: 'עַכְשָׁו תּוֹרֵךְ!' },
   { sec: BK, key: 'tooMuch', text: 'זֶה יוֹתֵר מִדַּי!' },
+  { sec: BK, key: 'notEnough', text: 'עוֹד לֹא מַסְפִּיק.' },
   { sec: BK, key: 'otherWay', text: 'בְּדֶרֶךְ אַחֶרֶת!' },
   { sec: BK, key: 'bakeryDone', text: 'קָנִית בְּפָּרִיז!' },
 

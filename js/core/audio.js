@@ -49,14 +49,19 @@ function pickVoice() {
 }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch {}
 
+// Resolves when the speech ends (or is cut off), so lines can follow each other.
 export function tts(text, lang = 'he-IL', rate = 0.82) {
   stopAll();
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate;
-    if (lang.startsWith('he') && heVoice) u.voice = heVoice;
-    speechSynthesis.speak(u);
-  } catch {}
+  return new Promise(res => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = rate;
+      if (lang.startsWith('he') && heVoice) u.voice = heVoice;
+      u.onend = res; u.onerror = res;
+      speechSynthesis.speak(u);
+      setTimeout(res, 12000);
+    } catch { res(); }
+  });
 }
 
 // Say a recorded line by key; fall back to the device voice reading its text.
@@ -67,6 +72,10 @@ export async function line(key, fallback) {
     stopAll();
     const a = new Audio(URL.createObjectURL(blob));
     current = a;
-    a.play().catch(() => tts(text));
-  } else if (text) tts(text);
+    return new Promise(res => {
+      a.onended = res; a.onerror = res; a.onpause = res;
+      a.play().catch(() => tts(text).then(res));
+    });
+  }
+  if (text) return tts(text);
 }

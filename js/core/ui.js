@@ -141,7 +141,11 @@ export function rewardOverlay({ art, title, sub, button, onClose, voice }) {
   o.className = 'overlay';
   o.innerHTML = `<div class="reward">${art}<h2 class="he">${esc(title)}</h2>${sub ? `<p class="he">${esc(sub)}</p>` : ''}<button class="big">${esc(button || UI.next)}</button></div>`;
   document.body.append(o);
-  sfx.fanfare(); line(voice || 'sticker', voice ? title : undefined);
+  sfx.fanfare();
+  (async () => {   // the game's own ending line, then "you got a sticker" (both recordable)
+    if (voice) await line(voice, title);
+    if (sub && o.isConnected) line('sticker');
+  })();
   $('button', o).addEventListener('click', () => { o.remove(); onClose?.(); });
 }
 

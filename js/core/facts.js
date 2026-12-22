@@ -19,15 +19,27 @@ export const factFor = key => REG[key];
 export const poolKeys = pool => POOLS[pool] || [];
 export const pools = () => Object.keys(POOLS);
 
-// The next n cards of a list, in order, and move the list on.
+// The next n cards of a list. The first time a game is played its cards are put in a random
+// order; she sees them one by one in that order, with no repeats, until all have been shown.
+// Then a new random order starts (never opening with the card she just saw).
+const shuffled = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function nextFacts(pool, n = 1) {
   const keys = POOLS[pool]; if (!keys?.length) return [];
   let out = [];
   update(s => {
-    s.factNext = s.factNext || {};
-    const at = s.factNext[pool] || 0;
-    out = Array.from({ length: n }, (_, i) => keys[(at + i) % keys.length]);
-    s.factNext[pool] = (at + n) % keys.length;
+    s.factOrder = s.factOrder || {}; s.factNext = s.factNext || {};
+    let order = s.factOrder[pool], at = s.factNext[pool] || 0;
+    if (!order || order.length !== keys.length) { order = shuffled(keys.length); at = 0; }
+    for (let i = 0; i < n; i++) {
+      if (at >= order.length) {
+        const last = order[order.length - 1];
+        order = shuffled(keys.length);
+        if (order.length > 1 && order[0] === last) [order[0], order[1]] = [order[1], order[0]];
+        at = 0;
+      }
+      out.push(keys[order[at++]]);
+    }
+    s.factOrder[pool] = order; s.factNext[pool] = at;
   });
   return out;
 }
