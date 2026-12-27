@@ -1,9 +1,10 @@
-// Screens around the games: dress-up, the journey home, the Paris map, the parent corner.
+// Screens around the games: dress-up, the journey home, the map of each module, the parent corner.
 import * as H from './core/he.js';
 import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBackdrop, STOP_ICONS, lock, sticker, tower, bag } from './art/draw.js';
-import { $, $$, esc, holdToOpen, anim, bubble as makeBubble } from './core/ui.js';
+import { $, $$, esc, holdToOpen, anim } from './core/ui.js';
 import { get, update, reset, putRec, getRec, delRec, recKeys, allArt, clearArt } from './core/store.js';
 import { line, sfx, tts } from './core/audio.js';
+import { spaceBackdrop, myPlanet, nameTag, fitTag } from './art/space.js';
 import { factFor, showFact, seenFacts, factLines, poolKeys } from './core/facts.js';
 
 const go = h => { location.hash = h; };
@@ -53,7 +54,7 @@ export function dress(host) {
 // ---------- Journey home ----------
 const DESTS = [
   { id: 'paris', name: H.UI.paris, open: true },
-  { id: 'space', open: false },
+  { id: 'space', name: H.UI.space, open: true },
   { id: 'body', open: false },
   { id: 'build', open: false },
 ];
@@ -93,34 +94,46 @@ export function home(host) {
   holdToOpen($('.gear', host), 1500, () => go('#parent'));
   $('.gear', host).addEventListener('click', () => { const h = $('.gear-hint', host); h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 2500); });
   $$('.dest', host).forEach(b => b.addEventListener('click', () => {
-    if (b.classList.contains('open')) { sfx.pop(); line('parisIntro'); go('#paris'); }
+    if (b.classList.contains('open')) { sfx.pop(); line(b.dataset.id + 'Intro'); go('#' + b.dataset.id); }
     else { sfx.boop(); anim(b, 'wob'); }
   }));
 }
 
-// ---------- Paris map ----------
-const STOP_POS = [[170, 560], [330, 600], [480, 515], [640, 575], [800, 500], [955, 565], [1075, 465]];
-export const BUILT = { packing: true, flight: true, arriving: true, bakery: true, museum: true, tower: true, letter: true };
+// ---------- Module maps ----------
+export const MODULES = {
+  paris: {
+    name: H.UI.paris, stops: H.PARIS_STOPS, backdrop: parisBackdrop, trail: '#f0b36a',
+    pos: [[170, 560], [330, 600], [480, 515], [640, 575], [800, 500], [955, 565], [1075, 465]],
+    // For the parent corner, in plain Hebrew.
+    plain: { packing: 'אורזים', flight: 'טיסה', arriving: 'מגיעים', bakery: 'המאפייה', museum: 'המוזיאון', tower: 'מגדל אייפל', letter: 'מכתב לאמא' },
+  },
+  space: {
+    name: H.UI.space, stops: H.SPACE_STOPS, backdrop: spaceBackdrop, trail: '#ffd23f', stamp: true, planets: true,
+    pos: [[170, 590], [355, 455], [560, 560], [720, 385], [915, 500], [1050, 285]],
+    plain: { fuel: 'חלל: מתדלקים', solar: 'חלל: כוכבי הלכת', walk: 'חלל: הליכת חלל', stories: 'חלל: סיפורי חלל', rover: 'חלל: רכב הירח', planet: 'חלל: כוכב הלכת שלי' },
+  },
+};
 
-export function paris(host) {
-  const st = get().stickers;
-  const done = H.PARIS_STOPS.map(s => !!st['paris/' + s.id]);
+export function moduleMap(host, id) {
+  const M = MODULES[id], st = get().stickers;
+  const done = M.stops.map(s => !!st[`${id}/${s.id}`]);
   const openIdx = done.findIndex(d => !d);
-  const path = 'M' + STOP_POS.map(p => p.join(' ')).join(' L');
+  const path = 'M' + M.pos.map(p => p.join(' ')).join(' L');
   host.innerHTML = `
     <div class="screen map">
       <header class="bar">
         <button class="back" aria-label="חֲזָרָה">${BACK}</button>
-        <h1 class="he">${esc(H.UI.paris)}</h1>
-        <button class="stk-count passport-btn" aria-label="דַּרְכּוֹן"><svg width="24" height="28" viewBox="0 0 24 28"><rect x="2" y="1" width="20" height="26" rx="3" fill="#1f3f8f"/><circle cx="12" cy="12" r="5" fill="none" stroke="#ffd166" stroke-width="2"/></svg><span>${done.filter(Boolean).length} / ${H.PARIS_STOPS.length}</span></button>
+        <h1 class="he">${esc(M.name)}</h1>
+        <button class="stk-count passport-btn" aria-label="דַּרְכּוֹן"><svg width="24" height="28" viewBox="0 0 24 28"><rect x="2" y="1" width="20" height="26" rx="3" fill="#1f3f8f"/><circle cx="12" cy="12" r="5" fill="none" stroke="#ffd166" stroke-width="2"/></svg><span>${done.filter(Boolean).length} / ${M.stops.length}</span></button>
       </header>
       <div class="stage">
         <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
-          ${parisBackdrop()}
-          <path d="${path}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-          <path d="${path}" fill="none" stroke="#f0b36a" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round"/>
-          ${H.PARIS_STOPS.map((s, i) => {
-            const [x, y] = STOP_POS[i], isDone = done[i], isOpen = i === openIdx || (!isDone && !!get().unlockAll), locked = !isDone && !isOpen;
+          ${M.backdrop()}<g class="sky"></g>
+          <path d="${path}" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="${id === 'space' ? 0.25 : 0.9}"/>
+          <path d="${path}" fill="none" stroke="${M.trail}" stroke-width="6" stroke-dasharray="2 18" stroke-linecap="round"/>
+          ${M.stops.map((s, i) => {
+            const [x, y] = M.pos[i], isDone = done[i], isOpen = i === openIdx || (!isDone && !!get().unlockAll), locked = !isDone && !isOpen;
+            const w = Math.max(160, [...s.name.replace(/[\u0591-\u05C7]/g, '')].length * 14 + 36);
             return `<g class="stop ${isDone ? 'finished' : ''} ${isOpen ? 'next' : ''} ${locked ? 'locked' : ''}" data-i="${i}" transform="translate(${x} ${y})">
               <g class="pin">
                 <circle r="54" fill="${isDone ? '#ffd166' : isOpen ? '#fff' : '#e7ecff'}" stroke="${isDone ? '#f0a500' : isOpen ? '#ff5a4e' : '#b8c0e6'}" stroke-width="7"/>
@@ -128,21 +141,46 @@ export function paris(host) {
                 ${locked ? `<g transform="translate(34 -34) scale(.8)"><circle r="20" fill="#fff"/>${lock()}</g>` : ''}
                 ${isDone ? `<g transform="translate(36 -36)"><circle r="18" fill="#36b87a"/><path d="M-8 0 l6 6 l10 -12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}
               </g>
-              <g transform="translate(0 84)"><rect x="-80" y="-24" width="160" height="40" rx="20" fill="#fff" opacity=".92"/><text class="he" y="6" text-anchor="middle" direction="rtl" font-size="24" font-weight="700" fill="#16204a">${esc(s.name)}</text></g>
+              <g transform="translate(0 84)"><rect x="${-w / 2}" y="-24" width="${w}" height="40" rx="20" fill="#fff" opacity=".92"/><text class="he" y="6" text-anchor="middle" direction="rtl" font-size="24" font-weight="700" fill="#16204a">${esc(s.name)}</text></g>
             </g>`;
           }).join('')}
         </svg>
       </div>
     </div>`;
-  const say = makeBubble($('.stage', host));
   $('.back', host).addEventListener('click', () => go('#home'));
-  $('.passport-btn', host).addEventListener('click', () => passport(done));
+  $('.passport-btn', host).addEventListener('click', () => passport(id, done));
   $$('.stop', host).forEach(g => g.addEventListener('click', () => {
-    const s = H.PARIS_STOPS[+g.dataset.i];
     if (g.classList.contains('locked')) { sfx.boop(); anim($('.pin', g), 'wob'); return; }
-    if (!BUILT[s.id]) { sfx.pop(); say(H.UI.soon, true); anim($('.pin', g), 'wob'); return; }
-    sfx.pop(); go('#play/paris/' + s.id);
+    sfx.pop(); go(`#play/${id}/` + M.stops[+g.dataset.i].id);
   }));
+  if (M.planets) herPlanets($('.sky', host));
+}
+
+// The planets she made float in the sky of the space map: the last three, and all of them on a tap.
+const isPlanet = a => a.value?.type === 'planet';
+async function herPlanets(sky) {
+  const all = (await allArt()).filter(isPlanet).map(a => a.value).reverse();
+  if (!all.length || !sky.isConnected) return;
+  const spots = [[250, 150], [455, 215], [90, 330]];
+  sky.innerHTML = all.slice(0, 3).map((v, i) => `<g class="myp" data-i="${i}" transform="translate(${spots[i]})"><g class="bobbing" style="animation-delay:${-i * 1.3}s"><circle r="90" fill="#fff" opacity="0"/>${myPlanet(v.planet, i ? 38 : 50)}${nameTag(v, 0, i ? 72 : 90, .62)}</g></g>`).join('');
+  fitTag(sky);
+  $$('.myp', sky).forEach(p => p.addEventListener('click', () => planetBook(all, +p.dataset.i)));
+}
+function planetBook(all, i) {
+  const o = document.createElement('div');
+  o.className = 'overlay';
+  document.body.append(o); sfx.pop();
+  const show = () => {
+    const v = all[i], says = [v.name, ...v.qa.map(a => a.text)].filter(Boolean);
+    o.innerHTML = `<div class="passport pbook"><svg viewBox="-240 -215 480 430">${myPlanet(v.planet, 102)}</svg>
+      <h2 class="he">${v.name ? esc(v.name) : `<img src="${v.nameInk}" alt="">`}</h2>
+      <div class="pqa">${v.qa.map(a => `<p class="he"><small>${esc(a.q)}</small>${a.text ? `<b>${esc(a.text)}</b>` : ''}${a.png ? `<img src="${a.png}" alt="">` : ''}</p>`).join('')}</div>
+      <div class="fact-btns">${all.length > 1 ? '<button class="btn he more">›</button>' : ''}<button class="big he close">${esc(H.UI.next)}</button>${says.length ? '<button class="btn say" aria-label="הַקְשִׁיבִי">▶</button>' : ''}</div></div>`;
+    $('.close', o).addEventListener('click', () => o.remove());
+    $('.more', o)?.addEventListener('click', () => { i = (i + 1) % all.length; sfx.pop(); show(); });
+    $('.say', o)?.addEventListener('click', () => tts(says.join('. ')));
+  };
+  show();
 }
 
 // Recordable lines, grouped: general, each game, then the "did you know?" cards.
@@ -153,19 +191,21 @@ function recGroups() {
     if (!g) groups.push(g = [l.sec, []]);
     g[1].push(l);
   }
-  const names = { packing: 'אורזים', flight: 'טיסה', arriving: 'מגיעים', bakery: 'המאפייה', museum: 'המוזיאון', tower: 'מגדל אייפל', letter: 'מכתב לאמא' };
-  for (const st of H.PARIS_STOPS) groups.push([`הידעת? — ${names[st.id]}`, factLines('paris/' + st.id)]);
+  for (const [id, M] of Object.entries(MODULES)) for (const st of M.stops) groups.push([`הידעת? — ${M.plain[st.id]}`, factLines(`${id}/${st.id}`)]);
   return groups;
 }
 
 // The passport: her stickers, and the cards she has seen, to reread game by game.
-function passport(done) {
-  const seen = new Set(seenFacts());
-  const got = st => poolKeys('paris/' + st.id).filter(k => seen.has(k));
+const STAMP = `<svg class="stamp" viewBox="-80 -80 160 160" width="150" height="150" aria-hidden="true"><g transform="rotate(-12)" fill="none" stroke="#2756c4"><circle r="74" stroke-width="6"/><circle r="63" stroke-width="3" stroke-dasharray="5 6"/>
+  <g transform="translate(0 -14) scale(1.05)" stroke-width="4" stroke-linejoin="round"><path d="M-13 18 Q-17 -14 0 -36 Q17 -14 13 18Z"/><circle cy="-6" r="6"/><path d="M-13 4 L-25 22 L-12 18 M13 4 L25 22 L12 18"/></g></g>
+  <text class="he" transform="rotate(-12)" y="42" text-anchor="middle" direction="rtl" font-size="26" font-weight="800" fill="#2756c4">${H.UI.space}</text></svg>`;
+function passport(id, done) {
+  const M = MODULES[id], seen = new Set(seenFacts());
+  const got = st => poolKeys(`${id}/${st.id}`).filter(k => seen.has(k));
   const o = document.createElement('div');
   o.className = 'overlay';
-  o.innerHTML = `<div class="passport"><h2 class="he">${esc(H.UI.paris)}</h2>
-    <div class="pp-grid">${H.PARIS_STOPS.map((st, i) => `<button class="pp ${done[i] ? 'got' : ''}" data-i="${i}" ${got(st).length ? '' : 'disabled'}>
+  o.innerHTML = `<div class="passport"><div class="pp-head"><h2 class="he">${esc(M.name)}</h2>${M.stamp && done.every(Boolean) ? STAMP : ''}</div>
+    <div class="pp-grid ${M.stops.length === 6 ? 'three' : ''}">${M.stops.map((st, i) => `<button class="pp ${done[i] ? 'got' : ''}" data-i="${i}" ${got(st).length ? '' : 'disabled'}>
       ${done[i] ? sticker(st.id, 96) : `<svg viewBox="-60 -60 120 120" width="96" height="96"><circle r="54" fill="#eef1ff" stroke="#d7dcf2" stroke-width="4" stroke-dasharray="8 8"/><g opacity=".35" transform="scale(1.2)">${STOP_ICONS[st.id]}</g></svg>`}
       <span class="he">${esc(st.name)}</span>${got(st).length ? `<small class="ppn">${got(st).length}</small>` : ''}</button>`).join('')}</div>
     <button class="big he close">${esc(H.UI.next)}</button></div>`;
@@ -174,16 +214,16 @@ function passport(done) {
   o.addEventListener('click', async e => {
     const b = e.target.closest('.pp'); if (!b || b.disabled) return;
     o.style.display = 'none';
-    for (const k of got(H.PARIS_STOPS[+b.dataset.i])) await showFact(factFor(k), { key: k });
+    for (const k of got(M.stops[+b.dataset.i])) await showFact(factFor(k), { key: k });
     o.style.display = '';
   });
 }
 
 // ---------- Parent corner (for adults: plain Hebrew) ----------
 const SKILLS = [
-  ['reading', 'קריאה', 'אורזים, מגיעים, מכתב'],
-  ['num', 'מספרים', 'טיסה, מגדל, ספירת חולצות'],
-  ['add', 'חיבור', 'מאפייה, מוזיאון'],
+  ['reading', 'קריאה', 'פריז: אורזים, מגיעים, מכתב. חלל: כוכבי הלכת, סיפורים'],
+  ['num', 'מספרים', 'פריז: טיסה, מגדל, ספירת חולצות'],
+  ['add', 'חיבור וחיסור', 'פריז: מאפייה, מוזיאון. חלל: מתדלקים, הליכת חלל, רכב הירח'],
 ];
 
 export function parent(host) {
@@ -198,7 +238,7 @@ export function parent(host) {
         <p class="note">כל מה שכאן נשמר רק במכשיר הזה ולא עולה לשום מקום.</p>
 
         <section><h2>פרטים</h2>
-          <label>שם הילדה <span class="hint">מופיע בשבחים. אפשר להקליד עם ניקוד.</span><input id="pc-name" type="text" value="${esc(s.profile.name)}" autocomplete="off"></label>
+          <label>שם הילדה <span class="hint">מופיע בשבחים ובסיפורים. אפשר להקליד עם ניקוד.</span><input id="pc-name" type="text" value="${esc(s.profile.name)}" autocomplete="off"></label>
           <label>עיר הבית <span class="hint">לא חובה. ישמש במכתב בסוף המסע.</span><input id="pc-home" type="text" value="${esc(s.profile.home)}" autocomplete="off"></label>
           <button class="btn" id="pc-look">לשנות את הדמות</button>
         </section>
@@ -215,12 +255,12 @@ export function parent(host) {
           <label class="tog"><input type="checkbox" id="pc-wordtap" ${s.wordTap ? 'checked' : ''}> לחיצה על מילה מקריאה אותה</label>
         </section>
 
-        <section><h2>הציורים והמכתבים שלה</h2>
+        <section><h2>הציורים, המכתבים וכוכבי הלכת שלה</h2>
           <div class="gallery"><p class="hint">עוד אין.</p></div>
         </section>
 
         <section><h2>מדבקות</h2>
-          <div class="stks">${H.PARIS_STOPS.map(p => s.stickers['paris/' + p.id] ? sticker(p.id, 64) : '').join('') || '<p class="hint">עוד אין מדבקות.</p>'}</div>
+          <div class="stks">${Object.entries(MODULES).flatMap(([id, M]) => M.stops.map(p => s.stickers[`${id}/${p.id}`] ? sticker(p.id, 64) : '')).join('') || '<p class="hint">עוד אין מדבקות.</p>'}</div>
           <label class="tog"><input type="checkbox" id="pc-unlock" ${s.unlockAll ? 'checked' : ''}> לפתוח את כל התחנות (לבדיקה)</label>
           <button class="btn danger" id="pc-reset">איפוס כל ההתקדמות</button>
         </section>
@@ -239,14 +279,20 @@ export function parent(host) {
   }));
   const rb = $('#pc-reset', host); let armed = false;
   rb.addEventListener('click', () => {
-    if (!armed) { armed = true; rb.textContent = 'בטוח? לחיצה נוספת תמחק את ההתקדמות, הציורים והמכתבים'; setTimeout(() => { armed = false; rb.textContent = 'איפוס כל ההתקדמות'; }, 4000); return; }
+    if (!armed) { armed = true; rb.textContent = 'בטוח? לחיצה נוספת תמחק את ההתקדמות, הציורים, המכתבים וכוכבי הלכת'; setTimeout(() => { armed = false; rb.textContent = 'איפוס כל ההתקדמות'; }, 4000); return; }
     const keep = get().profile; reset(); update(st => { st.profile = keep; });
     clearArt().catch(() => {}).finally(() => go('#home'));
   });
   setupRecordings(host);
+  const stamp = a => +a.key.split('-').pop() || 0;      // newest first, whatever it is
   allArt().then(items => {
     if (!items.length) return;
-    $('.gallery', host).innerHTML = items.slice().reverse().map(({ value: v }) => `<figure class="art-item">
+    items.sort((a, b) => stamp(a) - stamp(b));
+    $('.gallery', host).innerHTML = items.reverse().map(({ value: v }) => v.type === 'planet' ? `<figure class="art-item">
+      <svg viewBox="-240 -215 480 430" width="100%"><rect x="-240" y="-215" width="480" height="430" rx="18" fill="#1d2f6b"/>${myPlanet(v.planet, 102)}</svg>
+      <p class="he" dir="rtl">${v.name ? esc(v.name) : ''}</p>${v.nameInk ? `<img src="${v.nameInk}" alt="">` : ''}
+      ${v.qa.map(a => `<p class="he qa" dir="rtl"><small>${esc(a.q)}</small> ${esc(a.text)}</p>${a.png ? `<img src="${a.png}" alt="">` : ''}`).join('')}
+      <figcaption>כוכב לכת · ${esc(v.at || '')}</figcaption></figure>` : `<figure class="art-item">
       ${v.png ? `<img src="${v.png}" alt="">` : ''}${v.text ? `<p class="he" dir="rtl">${esc(v.text)}</p>` : ''}
       <figcaption>${v.type === 'letter' ? 'מכתב' : 'ציור'} · ${esc(v.at || '')}</figcaption></figure>`).join('');
   });
