@@ -47,8 +47,10 @@ const ROUNDS = 4;
 export const plan = lv => (lv === 3 ? pick(L3_ORDERS).map(p => L3[p]) : shuffle(lv === 1 ? L1 : L2).slice(0, ROUNDS));
 
 // The sun is on the right, where reading starts; the planets go left from it.
-const POS = { mercury: [1048, 250], venus: [962, 400], earth: [858, 236], mars: [762, 400], jupiter: [604, 256], saturn: [384, 306], uranus: [222, 226], neptune: [92, 330] };
-const SUN = [1290, 280], TRAY = { x: 600, y: 660 };
+// Bigger than in the rest of the module, all by the same amount, so an item fits even on the small ones.
+const POS = { mercury: [1072, 176], venus: [984, 396], earth: [880, 184], mars: [772, 404], jupiter: [614, 190], saturn: [384, 396], uranus: [214, 166], neptune: [94, 384] };
+const R = p => (p === 'moon' ? 11 : PLANETS[p].r * 1.4);
+const SUN = [1312, 280], TRAY = { x: 600, y: 660 };
 
 function sky() {
   return `<rect x="-700" y="-500" width="2600" height="1800" fill="#141f57"/>${stars(90, -700, -500, 2600, 1700, 5)}
@@ -61,16 +63,16 @@ export function play(host, { onDone, onExit }) {
   const lv = level('reading'), P = plan(lv), items = shuffle(Object.keys(ITEM_ET));
   const g = shell(host, { title: 'כּוֹכְבֵי הַלֶּכֶת', rounds: ROUNDS, onExit, bg: sky(), stageClass: 'dark', layers: ['planets', 'names', 'placed', 'hand'] });
   const { svg, L, crd } = g;
-  L('planets').innerHTML = PLANET_ORDER.map(p => `<g class="pl" data-p="${p}" transform="translate(${POS[p]})"><g class="pli"><circle r="${PLANETS[p].r + 14}" fill="#fff" opacity="0"/>${planet(p)}</g></g>`).join('')
+  L('planets').innerHTML = PLANET_ORDER.map(p => `<g class="pl" data-p="${p}" transform="translate(${POS[p]})"><g class="pli"><circle class="aim" r="${R(p) + 13}" fill="#fff"/>${planet(p, R(p))}</g></g>`).join('')
     // The moon, gray like Mercury. Only from level 2: at level 1 it is one thing too many.
-    + (lv > 1 ? `<g class="pl" data-p="moon" transform="translate(${POS.earth[0] - 36} ${POS.earth[1] - 40})"><g class="pli">${moonBall(8)}</g></g>` : '');
+    + (lv > 1 ? `<g class="pl" data-p="moon" transform="translate(${POS.earth[0] - 52} ${POS.earth[1] - 54})"><g class="pli"><circle class="aim" r="20" fill="#fff"/>${moonBall(R('moon'))}</g></g>` : '');
 
   const named = new Set();
   function name(p) {
     if (named.has(p)) return;
     named.add(p);
-    const [x, y] = POS[p], r = PLANETS[p].r;
-    L('names').insertAdjacentHTML('beforeend', `<g class="nm" data-p="${p}" transform="translate(${x} ${y + r + (p === 'saturn' ? 44 : 32)})"><g class="lab"><rect rx="19" height="38" y="-20" fill="#fff"/><text class="he" y="8" text-anchor="middle" direction="rtl" font-size="25" font-weight="700" fill="#16204a">${esc(lineText('pl_' + p))}</text></g></g>`);
+    const [x, y] = POS[p], r = R(p);
+    L('names').insertAdjacentHTML('beforeend', `<g class="nm" data-p="${p}" transform="translate(${x} ${y + r + (p === 'saturn' ? 40 : 32)})"><g class="lab"><rect rx="19" height="38" y="-20" fill="#fff"/><text class="he" y="8" text-anchor="middle" direction="rtl" font-size="25" font-weight="700" fill="#16204a">${esc(lineText('pl_' + p))}</text></g></g>`);
     const t = $(`.nm[data-p="${p}"] text`, svg), w = t.getBBox().width + 26, rect = $(`.nm[data-p="${p}"] rect`, svg);
     rect.setAttribute('width', w); rect.setAttribute('x', -w / 2);
   }
@@ -81,19 +83,22 @@ export function play(host, { onDone, onExit }) {
   const near = p => {
     let best = null, bd = 1e9;
     $$('.pl', svg).forEach(n => {
-      const q = n.dataset.p, c = posOf(n), rad = q === 'moon' ? 10 : PLANETS[q].r, d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - rad);
+      const q = n.dataset.p, c = posOf(n), d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - R(q));
       if (d < bd) { bd = d; best = q; }
     });
     return bd < 34 ? best : null;
   };
-  const at = p => { const n = posOf($(`.pl[data-p="${p}"]`, svg)); return p === 'moon' ? n : { x: n.x, y: n.y - PLANETS[p].r * 0.82 }; };
+  const at = p => { const n = posOf($(`.pl[data-p="${p}"]`, svg)); return p === 'moon' ? n : { x: n.x, y: n.y - R(p) * 0.82 }; };
+  // The planet the item would land on lights up while she drags.
+  const aim = p => $$('.pl', svg).forEach(n => n.classList.toggle('aimed', n.dataset.p === p));
+  const under = (p, d) => near({ x: d.x, y: d.y }) || near(p);
 
   async function put(p) {
     if (busy) return;
     busy = true; el.classList.add('busy');
     await glide(el, posOf(el), at(p), 260);
     if (p === P[r].p) {
-      el.innerHTML = `<g transform="scale(.8)">${ITEMS[items[r]]}</g>`;
+      el.innerHTML = `<g transform="scale(.78)">${ITEMS[items[r]]}</g>`;
       L('placed').append(el);
       name(p); sfx.pop(); anim($(`.pl[data-p="${p}"] .pli`, svg), 'pop');
       await Promise.race([line('pl_' + p), wait(1800)]);
@@ -115,11 +120,12 @@ export function play(host, { onDone, onExit }) {
     const head = [PUT, ...ITEM_ET[it], ...ON];
     crd.key = (lv === 1 ? head.length : head.length + 2) + c.k;
     crd.set(lv === 1 ? [...head, ...c.words] : [...head, RIGHT, '\n', ...c.words]);
-    L('hand').innerHTML = `<g class="item" data-x="${TRAY.x}" data-y="${TRAY.y}" transform="translate(${TRAY.x} ${TRAY.y})"><g class="art"><rect x="-60" y="-100" width="120" height="124" fill="#fff" opacity="0"/><g transform="scale(1.5)">${ITEMS[it]}</g></g></g>`;
+    L('hand').innerHTML = `<g class="item" data-x="${TRAY.x}" data-y="${TRAY.y}" transform="translate(${TRAY.x} ${TRAY.y})"><g class="art"><rect x="-60" y="-100" width="120" height="124" fill="#fff" opacity="0"/><g transform="scale(1.1)">${ITEMS[it]}</g></g></g>`;
     el = $('.item', L('hand'));
-    draggable(svg, el, { onDrop: (_, p, d) => {
+    draggable(svg, el, { onMove: (p, d) => aim(under(p, d)), onDrop: (_, p, d) => {
       // Aim with the bottom of the item or with the finger, whichever is on a planet.
-      const hit = p && (near({ x: d.x, y: d.y }) || near(p));
+      const hit = p && under(p, d);
+      aim(null);
       hit ? put(hit) : goHomePos(el);
     } });
   }

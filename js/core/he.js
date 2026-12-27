@@ -84,7 +84,7 @@ export const LINES = [
 
   { sec: FU, key: 'fuelIntro', text: 'בּוֹאִי נְמַלֵּא דֶּלֶק בַּטִּיל!' },
   { sec: FU, key: 'notFull', text: 'הַמְּכָל עוֹד לֹא מָלֵא.' },
-  { sec: FU, key: 'spill', text: 'נִשְׁפַּךְ! זֶה יוֹתֵר מִדַּי.' },
+  { sec: FU, key: 'tooMuch', text: 'זֶה יוֹתֵר מִדַּי.' },
   { sec: FU, key: 'liftoff', text: 'הַמְרָאָה!' },
   { sec: FU, key: 'fuelDone', text: 'הַטִּיל הִמְרִיא!' },
 
@@ -107,7 +107,7 @@ export const LINES = [
   { sec: ST, key: 'storiesDone', text: 'קָרָאת סִפּוּר שָׁלֵם!' },
 
   { sec: RO, key: 'roverIntro', text: 'נוֹסְעִים עַל הַיָּרֵחַ!' },
-  { sec: RO, key: 'roverCount', text: 'גְּעִי בַּמִּסְפָּרִים וְסִפְרִי אֶת הַצְּעָדִים.' },
+  { sec: RO, key: 'roverCount', text: 'סִפְרִי אֶת הַצְּעָדִים.' },
   { sec: RO, key: 'roverDone', text: 'נָסַעְתְּ עַל הַיָּרֵחַ!' },
 
   { sec: PL, key: 'planetIntro', text: 'בּוֹאִי נִבְנֶה כּוֹכַב לֶכֶת!' },

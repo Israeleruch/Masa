@@ -1,7 +1,8 @@
 // Space, game 6: My own planet. Main skill: writing her own words.
 // She builds a planet, draws on it, names it and answers two questions about it. No levels, and
 // nothing is ever wrong. The planet stays in the sky of the space map.
-import { night, stars, myPlanet, nameTag, fitTag, MY_COLORS, MY_SIZES, MY_EXTRAS } from '../../art/space.js';
+import { night, stars, myPlanet, nameTag, fitTag, MY_COLORS, MY_RINGS, MY_SIZES, MY_EXTRAS } from '../../art/space.js';
+import { starPath } from '../../art/draw.js';
 import { $, $$, esc, anim, wait, glide, burst } from '../../core/ui.js';
 import { sfx, tts, unlock, line } from '../../core/audio.js';
 import { UI, lineText } from '../../core/he.js';
@@ -23,6 +24,15 @@ export const QUESTIONS = [
 ];
 const MIN_LETTERS = 2, MIN_INK = 160;     // enough writing to be a word, by keyboard or by hand
 const SPK = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+// The drawing tools: a thin line, a thick line, a star stamp and one step back.
+const TOOLS = {
+  thin: '<path d="M-18 10 Q-8 -14 2 0 T20 -8" stroke="#16204a" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  thick: '<path d="M-15 9 Q-7 -12 2 0 T16 -7" stroke="#16204a" stroke-width="14" fill="none" stroke-linecap="round"/>',
+  star: `<path d="${starPath(0, 1, 21, 9.5)}" fill="#ffc531" stroke="#ffc531" stroke-width="3" stroke-linejoin="round"/>`,
+  undo: '<path d="M-8 -17 L-18 -7 L-8 3 M-17 -7 H5 A12 12 0 0 1 5 17 H-8" stroke="#16204a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const TOOL_NAMES = { thin: 'קַו דַּק', thick: 'קַו עָבֶה', star: 'כּוֹכָבִים', undo: 'צַעַד אָחוֹרָה' };
+const RAINBOW = 'conic-gradient(#ff5a4e,#ff9a4d,#ffd23f,#36b87a,#3d7bff,#c77dff,#ff5a4e)';
 const PEN = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>`;
 const KBD = `<svg width="30" height="26" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h2M9 7h2M13 7h2M17 7h2M21 7h0M7 13h12" stroke-linecap="round"/></svg>`;
 
@@ -30,8 +40,8 @@ export function play(host, { onDone, onExit }) {
   const asked = upNext('space/planet', QUESTIONS.length, 2).map(i => QUESTIONS[i]);
   const g = shell(host, { title: T.title, rounds: 4, onExit, bg: night(90, 41), stageClass: 'dark', layers: ['me'] });
   const { svg, L, crd, stage } = g;
-  const p = { size: 1, color: rand(MY_COLORS.length), extra: 'none', png: null };
-  const paint = (x = 380, y = 350, R = 150) => { L('me').innerHTML = `<g class="mine" transform="translate(${x} ${y})"><g class="minei">${myPlanet(p, R)}</g></g>`; };
+  const p = { size: 1, color: rand(MY_COLORS.length), extra: 'none', ring: 0, png: null };
+  const paint = (x = 352, y = 350, R = 146) => { L('me').innerHTML = `<g class="mine" transform="translate(${x} ${y})"><g class="minei">${myPlanet(p, R)}</g></g>`; };
 
   // ---------- 1. Build ----------
   function build() {
@@ -42,7 +52,8 @@ export function play(host, { onDone, onExit }) {
       ui.innerHTML = `
         <div class="row" data-k="size">${MY_SIZES.map((s, i) => `<button class="sw" data-v="${i}" aria-label="גֹּדֶל ${i + 1}"><svg viewBox="-60 -60 120 120">${`<circle r="${[20, 32, 46][i]}" fill="${MY_COLORS[p.color]}"/>`}</svg></button>`).join('')}</div>
         <div class="row" data-k="color">${MY_COLORS.map((c, i) => `<button class="sw" data-v="${i}" aria-label="צֶבַע ${i + 1}"><span class="chip" style="background:${c}"></span></button>`).join('')}</div>
-        <div class="row" data-k="extra">${MY_EXTRAS.map((x, i) => `<button class="sw" data-v="${x}" aria-label="תּוֹסֶפֶת ${i + 1}"><svg viewBox="-60 -60 120 120">${myPlanet({ size: 1, color: p.color, extra: x }, 32)}</svg></button>`).join('')}</div>
+        <div class="row" data-k="extra">${MY_EXTRAS.map((x, i) => `<button class="sw" data-v="${x}" aria-label="תּוֹסֶפֶת ${i + 1}"><svg viewBox="-60 -60 120 120">${myPlanet({ size: 1, color: p.color, ring: p.ring, extra: x }, 32)}</svg></button>`).join('')}</div>
+        ${p.extra === 'rings' ? `<div class="row" data-k="ring">${MY_RINGS.map((c, i) => `<button class="sw" data-v="${i}" aria-label="צֶבַע הַטַּבַּעַת ${i + 1}"><svg viewBox="-60 -60 120 120"><circle r="37" fill="none" stroke="${c}" stroke-width="22"/></svg></button>`).join('')}</div>` : ''}
         <button class="big he">${esc(UI.next)}</button>`;
       $$('.row', ui).forEach(r => $$('.sw', r).forEach(b => b.classList.toggle('on', String(p[r.dataset.k]) === b.dataset.v)));
     };
@@ -57,15 +68,22 @@ export function play(host, { onDone, onExit }) {
   // ---------- 2. Draw ----------
   function drawOn() {
     g.dots(1); crd.set(T.draw); line('planetDraw'); L('me').innerHTML = '';
-    const cols = ['#16204a', '#ff5a4e', '#ff9a4d', '#ffd23f', '#36b87a', '#3d7bff', '#c77dff', '#ffffff'];
-    let col = cols[1] === MY_COLORS[p.color] ? cols[0] : cols[1];
+    const cols = ['#16204a', '#ff5a4e', '#ff9a4d', '#ffd23f', '#36b87a', '#3d7bff', '#c77dff', '#ff7fb0', '#ffffff', 'rainbow'];
+    let col = cols[1], tool = 'thick';
     const ui = document.createElement('div');
     ui.className = 'easel round';
-    ui.innerHTML = `<div class="slot"><div class="disc" style="background:${MY_COLORS[p.color]}"><canvas width="600" height="600"></canvas></div></div>
-      <div class="pal">${cols.map(c => `<button class="pcol ${c === col ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="צֶבַע"></button>`).join('')}</div>
+    ui.innerHTML = `<div class="dtools">${Object.entries(TOOLS).map(([t, art]) => `<button class="sw ${t === tool ? 'on' : ''}" data-t="${t}" aria-label="${TOOL_NAMES[t]}"><svg viewBox="-30 -30 60 60">${art}</svg></button>`).join('')}</div>
+      <div class="slot"><div class="disc" style="background:${MY_COLORS[p.color]}"><canvas width="600" height="600"></canvas></div></div>
+      <div class="pal">${cols.map(c => `<button class="pcol ${c === col ? 'on' : ''}" data-c="${c}" style="background:${c === 'rainbow' ? RAINBOW : c}" aria-label="צֶבַע"></button>`).join('')}</div>
       <button class="big he">${esc(UI.next)}</button>`;
     stage.append(ui);
-    const cv = $('canvas', ui), pad = ink(cv, { color: () => col, width: 20 });
+    const cv = $('canvas', ui), star = new Path2D(starPath(0, 0, 46, 20));
+    const pad = ink(cv, { color: () => col, width: () => (tool === 'thin' ? 9 : 30), stamp: () => (tool === 'star' ? cx => cx.fill(star) : null), undo: 12 });
+    $('.dtools', ui).addEventListener('click', e => {
+      const b = e.target.closest('.sw'); if (!b) return;
+      if (b.dataset.t === 'undo') { if (pad.undo()) sfx.pop(); else anim(b, 'wob'); return; }
+      tool = b.dataset.t; sfx.pop(); $$('.dtools .sw', ui).forEach(x => x.classList.toggle('on', x === b));
+    });
     $('.pal', ui).addEventListener('click', e => { const b = e.target.closest('.pcol'); if (!b) return; col = b.dataset.c; $$('.pcol', ui).forEach(x => x.classList.toggle('on', x === b)); });
     $('.big', ui).addEventListener('click', () => {
       if (!pad.length()) { anim($('.disc', ui), 'wob'); return; }

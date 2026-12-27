@@ -11,8 +11,8 @@ import { shell } from '../../core/game.js';
 const T = {
   title: 'מְתַדְלְקִים',
   empty: ['הַמְּכָל', 'רֵיק.'],
-  has: n => (n === 1 ? ['יֵשׁ', 'לִיטֶר', 'אֶחָד.'] : ['יֵשׁ', String(n), 'לִיטֶר.']),
-  full: n => ['מְכָל', 'מָלֵא:', String(n), 'לִיטֶר.'],
+  has: n => ['בַּמְּכָל', 'יֵשׁ', n + '.'],
+  full: n => ['מְכָל', 'מָלֵא:', n + '.'],
   count: ['סוֹפְרִים', 'לְאָחוֹר!'],
 };
 const ROUNDS = 4;
@@ -50,8 +50,7 @@ const pill = (x, y, n, cls, side) => `<g class="${cls}" transform="translate(${x
 
 const pad = () => `${night(60, 23)}
   <rect x="-700" y="${GROUND}" width="2600" height="700" fill="#5a6596"/><rect x="-700" y="${GROUND}" width="2600" height="14" fill="#7d88ba"/>
-  <rect x="60" y="${GROUND - 14}" width="230" height="22" rx="6" fill="#39426b"/>
-  <path d="M60 ${GROUND - 10} V190 M40 ${GROUND - 10} V190" stroke="#ff7a59" stroke-width="7"/>${Array.from({ length: 9 }, (_, i) => `<path d="M40 ${210 + i * 42} L60 ${230 + i * 42}" stroke="#ff7a59" stroke-width="5"/>`).join('')}`;
+  <rect x="60" y="${GROUND - 14}" width="230" height="22" rx="6" fill="#39426b"/>`;
 
 const tankArt = () => {
   const { x, w, top, bottom } = TANK, l = x - w / 2, r = x + w / 2, ly = bottom - LINE_H;
@@ -90,11 +89,21 @@ export function play(host, { onDone, onExit }) {
     $('.now', svg)?.setAttribute('transform', `translate(${TANK.x - TANK.w / 2 - 40} ${Math.min(y, TANK.bottom - 28)})`);
   };
   const setNow = n => { $('.now text', svg).textContent = n; };
-  const flow = (to, ms = 520) => new Promise(res => {
+  const flow = (to, ms = 720) => new Promise(res => {
     const from = shown, t0 = performance.now();
     const step = t => {
       const k = Math.min(1, (t - t0) / (reduce ? 1 : ms));
       setFuel(from + (to - from) * k);
+      k < 1 ? requestAnimationFrame(step) : res();
+    };
+    requestAnimationFrame(step);
+  });
+  // Tips a bottle over, slowly enough to see.
+  const tip = (b, x, y, from, to, ms) => new Promise(res => {
+    const t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / (reduce ? 1 : ms));
+      b.setAttribute('transform', `translate(${x} ${y}) rotate(${from + (to - from) * k})`);
       k < 1 ? requestAnimationFrame(step) : res();
     };
     requestAnimationFrame(step);
@@ -116,16 +125,17 @@ export function play(host, { onDone, onExit }) {
     if (!poured.includes(b)) {
       poured.push(b);
       L('bottles').append(b);
-      await glide(b, posOf(b), { x: TANK.x + 70, y: 44 }, 380);
-      b.setAttribute('transform', `translate(${TANK.x + 70} 30) rotate(-105)`);
+      await glide(b, posOf(b), { x: TANK.x + 70, y: 30 }, 520);
+      await tip(b, TANK.x + 70, 30, 0, -105, 200);
       L('pour').innerHTML = `<path d="M${TANK.x - 14} 34 q-6 14 -4 30" stroke="${FUEL}" stroke-width="13" stroke-linecap="round" fill="none"/>`;
-      sfx.pop(); await wait(320);
+      sfx.pop(); await wait(480);
       L('pour').innerHTML = ''; b.innerHTML = bottle(v, false);
-      await glide(b, { x: TANK.x + 70, y: 44 }, { x, y: EMPTY }, 380);
+      await tip(b, TANK.x + 70, 30, -105, 0, 160);
+      await glide(b, { x: TANK.x + 70, y: 30 }, { x, y: EMPTY }, 520);
     } else {          // an empty bottle goes back to the shelf, full again
       poured = poured.filter(p => p !== b);
       sfx.pop(); b.innerHTML = bottle(v, true);
-      await glide(b, posOf(b), { x, y: SHELF }, 320);
+      await glide(b, posOf(b), { x, y: SHELF }, 440);
     }
     b.classList.remove('busy'); moving--; showDone();
   }
@@ -155,14 +165,11 @@ export function play(host, { onDone, onExit }) {
       return;
     }
     misses++;
-    if (sum > full) {
-      L('pour').innerHTML = [-1, 1].map(d => `<path d="M${TANK.x + d * (TANK.w / 2 + 4)} ${TANK.top + 12} q${d * 22} 40 ${d * 16} 150" stroke="${FUEL}" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="${TANK.x + d * (TANK.w / 2 + 22)}" cy="${TANK.bottom + 14}" r="12" fill="${FUEL}"/>`).join('');
-      g.miss('spill', lineText('spill'));
-    } else g.miss('notFull', lineText('notFull'));
+    const v = sum > full ? 'tooMuch' : 'notFull';
+    g.miss(v, lineText(v));
     if (misses >= 2) crd.hint(crd.full);
     await wait(1900);
     if (g.gone()) return;
-    L('pour').innerHTML = '';
     await flow(x0, 400); setNow(x0);     // the bottles she chose stay; she adds or takes back
     busy = false; showDone();
   });

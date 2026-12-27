@@ -56,13 +56,14 @@ export function planet(k, r = PLANETS[k].r) {
   return k === 'saturn' ? `<g transform="rotate(-14)">${ringB}${body}${ringF}</g>` : body;
 }
 
-// Her own planet. p: { size, color, extra, png }. R: radius of a middle-sized one.
+// Her own planet. p: { size, color, extra, ring, png }. R: radius of a middle-sized one.
 export const MY_COLORS = ['#ff7fb0', '#c77dff', '#5b8cff', '#4fd3c4', '#6fcf6a', '#ffd23f', '#ff9a4d', '#e9ecf7'];
+export const MY_RINGS = ['#ffd98a', '#ff7fb0', '#c77dff', '#5b8cff', '#4fd3c4', '#6fcf6a', '#ff7a59', '#ffffff'];
 export const MY_SIZES = [0.7, 1, 1.3];
 export const MY_EXTRAS = ['none', 'rings', 'moon', 'moons'];
 export function myPlanet(p, R = 100) {
-  const r = R * MY_SIZES[p.size], cl = id('mp'), c = MY_COLORS[p.color], u = v => (v * r).toFixed(1);
-  const ring = f => `<path d="M${u(-1.7)} 0 A${u(1.7)} ${u(.45)} 0 0 ${f ? 0 : 1} ${u(1.7)} 0" fill="none" stroke="${f ? '#ffe2a0' : '#d6ac5c'}" stroke-width="${u(.2)}"/>`;
+  const r = R * MY_SIZES[p.size], cl = id('mp'), c = MY_COLORS[p.color], rc = MY_RINGS[p.ring ?? 0], u = v => (v * r).toFixed(1);
+  const ring = f => `<path d="M${u(-1.7)} 0 A${u(1.7)} ${u(.45)} 0 0 ${f ? 0 : 1} ${u(1.7)} 0" fill="none" stroke="${f ? rc : shade(rc, -0.22)}" stroke-width="${u(.2)}"/>`;
   const moon = (x, y, q) => `<circle cx="${u(x)}" cy="${u(y)}" r="${u(q)}" fill="#d5d9e8"/><circle cx="${u(x - q * .2)}" cy="${u(y + q * .2)}" r="${u(q * .3)}" fill="#b0b6cc"/>`;
   return `<g>${p.extra === 'rings' ? `<g transform="rotate(-12)">${ring(0)}</g>` : ''}
     <defs><clipPath id="${cl}"><circle r="${r}"/></clipPath></defs><circle r="${r}" fill="${c}"/>

@@ -38,7 +38,8 @@ export function options(n, k) {
   return shuffle(o);
 }
 
-const HATCH = { x: 372, y: 330 }, OUT = [[250, 170], [120, 300], [268, 420], [110, 505]];
+// The door she taps, and the ring on the hull that everyone outside is tied to.
+const HATCH = { x: 402, y: 306 }, RING = { x: 352, y: 436 }, OUT = [[250, 170], [120, 300], [268, 420], [110, 505]];
 const DARK = '#1b2550';
 
 function ship(lv) {
@@ -46,14 +47,19 @@ function ship(lv) {
     <rect x="1130" y="250" width="150" height="170" rx="30" fill="#5b6690"/>
     <rect x="330" y="120" width="850" height="430" rx="130" fill="#f3f6ff"/><path d="M330 400 Q750 470 1180 400 V420 Q1180 550 1050 550 H460 Q330 550 330 420Z" fill="#c4cdea"/>
     <path d="M440 138 H1070" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M350 486 Q750 545 1160 486" stroke="#3d7bff" stroke-width="14" fill="none"/>
-    <g class="hatch" transform="translate(${HATCH.x} ${HATCH.y})"><g class="hin"><rect x="-46" y="-92" width="92" height="184" rx="44" fill="#ffd23f" stroke="#e0a500" stroke-width="7"/>
-      <circle r="27" fill="none" stroke="#a87400" stroke-width="8"/><path d="M0 -27 V27 M-27 0 H27" stroke="#a87400" stroke-width="8"/></g></g>`;
+    <g class="hatch" transform="translate(${HATCH.x} ${HATCH.y})"><rect class="halo" x="-61" y="-107" width="122" height="214" rx="58" fill="none" stroke="#ffb000" stroke-width="11"/>
+      <rect x="-52" y="-98" width="104" height="196" rx="49" fill="#8b96c4"/><rect x="-43" y="-89" width="86" height="178" rx="41" fill="#26336e"/><g class="inside"></g>
+      <defs><clipPath id="doorway"><rect x="-43" y="-89" width="86" height="178" rx="41"/></clipPath></defs>
+      <g clip-path="url(#doorway)"><g class="hin"><rect class="panel" x="-43" y="-89" width="86" height="178" fill="#ffd23f"/>
+        <g class="push"><circle r="31" fill="#ff5a4e" stroke="#fff" stroke-width="6"/><path d="M15 0 H-13 M-3 -12 L-15 0 L-3 12" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>
+      <rect x="-70" y="-116" width="140" height="232" fill="#fff" opacity="0"/></g>
+    <circle cx="${RING.x}" cy="${RING.y}" r="9" fill="none" stroke="#8b96c4" stroke-width="6"/>`;
 }
 function windows(lv, n) {
-  const { rows, cols } = LV[lv], c = rows === 1 ? 5 : cols, R = rows === 1 ? 62 : 54, gap = 640 / c;
+  const { rows, cols } = LV[lv], c = rows === 1 ? 5 : cols, R = rows === 1 ? 62 : 54, gap = 636 / c;
   const out = [];
   for (let i = 0; i < rows * c; i++) {
-    const row = Math.floor(i / c), x = 480 + gap * (c - 1 - (i % c) + 0.5), y = rows === 1 ? 310 : 236 + row * 150;
+    const row = Math.floor(i / c), x = 504 + gap * (c - 1 - (i % c) + 0.5), y = rows === 1 ? 310 : 236 + row * 150;
     out.push(`<g class="win" data-i="${i}" transform="translate(${x} ${y})"><circle r="${R}" fill="#8fa3d8"/><circle class="glass" r="${R - 8}" fill="${DARK}"/><g class="who" transform="scale(${R / 58})"></g><path d="M${-R * .5} ${-R * .3} A${R * .6} ${R * .6} 0 0 1 ${-R * .1} ${-R * .58}" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/><g class="num"></g></g>`);
   }
   return out.join('');
@@ -62,9 +68,10 @@ function windows(lv, n) {
 export function play(host, { onDone, onExit }) {
   const lv = level('add'), P = plan(lv), opt = LV[lv];
   const bg = `${night(80, 31)}<g transform="translate(-40 800)">${planet('earth', 330)}</g>`;
-  const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg, stageClass: 'dark', layers: ['ropes', 'outside', 'ship', 'wins', 'sign'] });
+  const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg, stageClass: 'dark', layers: ['ship', 'wins', 'sign', 'ropes', 'outside'] });
   const { svg, L, crd, stage } = g;
   L('ship').innerHTML = ship(lv);
+  L('ropes').style.pointerEvents = L('outside').style.pointerEvents = 'none';
   let r = 0, n = 0, k = 0, out = 0, misses = 0, busy = false, asking = false, crew = [], box = null;
 
   const seats = () => {          // the astronauts sit at random windows, so she can't count empty ones
@@ -80,26 +87,37 @@ export function play(host, { onDone, onExit }) {
     });
   }
 
-  $('.hatch', svg).addEventListener('click', async () => {
-    if (busy || asking) return;
-    if (out >= k) return;
+  const hatch = $('.hatch', svg), hin = $('.hin', svg);
+  // The door opens for one astronaut and closes behind them. i: which one goes out.
+  async function send(i) {
+    if (busy || asking || out >= k) return;
     unlock(); busy = true;
-    const c = crew.pop(), hin = $('.hin', svg);
-    sfx.pop(); hin.classList.add('open');
+    const [c] = crew.splice(i, 1); sit.splice(i, 1);
     const [x, y] = OUT[out];
-    if (opt.lit) { sit = sit.slice(0, crew.length); show(true); }
-    L('outside').insertAdjacentHTML('beforeend', `<g class="ast" transform="translate(${HATCH.x} ${HATCH.y + 60})"><g class="bobbing" style="animation-delay:${-out * 0.7}s"><g transform="scale(.72)">${astro(c.look, 'smile', 'float', c.accent)}</g></g></g>`);
-    const a = L('outside').lastElementChild; a.crew = c;
+    $('.inside', svg).innerHTML = `<g class="ast" transform="translate(0 66)"><g class="bobbing" style="animation-delay:${-out * 0.7}s"><g transform="scale(.72)">${astro(c.look, 'smile', 'float', c.accent)}</g></g></g>`;
+    const a = $('.inside .ast', svg);
+    sfx.pop(); hatch.classList.remove('ready'); hin.classList.add('open');
+    if (opt.lit) show(true);
+    await wait(380);
     out++;
-    await glide(a, { x: HATCH.x, y: HATCH.y + 60 }, { x, y: y + 60 }, 900);
-    // Everyone outside is tied to the ship.
-    L('ropes').insertAdjacentHTML('beforeend', `<path d="M${HATCH.x - 20} ${HATCH.y} Q${(HATCH.x + x) / 2} ${Math.max(HATCH.y, y) + 70} ${x} ${y}" fill="none" stroke="#ffe2a0" stroke-width="5" stroke-linecap="round"/>`);
+    a.setAttribute('transform', `translate(${HATCH.x} ${HATCH.y + 66})`); L('outside').append(a);
+    await glide(a, { x: HATCH.x, y: HATCH.y + 66 }, { x, y: y + 60 }, 900);
     if (g.gone()) return;
+    L('ropes').insertAdjacentHTML('beforeend', `<path d="M${RING.x} ${RING.y} Q${(RING.x + x) / 2} ${Math.max(RING.y, y) + 60} ${x} ${y}" fill="none" stroke="#ffe2a0" stroke-width="5" stroke-linecap="round"/>`);
+    hin.classList.remove('open'); sfx.zip();
     if (out === k) {
-      hin.classList.remove('open'); hin.classList.add('shut'); sfx.zip();
-      await wait(500); if (!g.gone()) ask();
-    }
+      hatch.classList.add('shut');
+      await wait(500); if (g.gone()) return;
+      ask();
+    } else hatch.classList.add('ready');
     busy = false;
+  }
+  hatch.addEventListener('click', () => send(crew.length - 1));
+  // Tapping an astronaut in a window works too. Through a dark window there is nobody to pick, so the door calls for her.
+  L('wins').addEventListener('click', e => {
+    const w = e.target.closest('.win'); if (!w || busy || asking || out >= k) return;
+    const i = sit.indexOf(+w.dataset.i);
+    if (opt.lit && i >= 0) send(i); else { sfx.boop(); anim($('.push', svg), 'pop'); }
   });
 
   function ask() {
@@ -131,10 +149,10 @@ export function play(host, { onDone, onExit }) {
   }
 
   async function comeBack() {
-    const hin = $('.hin', svg); hin.classList.remove('shut'); hin.classList.add('open');
+    hatch.classList.remove('shut'); hin.classList.add('open'); await wait(300);
     L('ropes').innerHTML = '';
-    await Promise.all($$('.ast', svg).map((a, i) => wait(i * 180).then(() => glide(a, posOf(a), { x: HATCH.x, y: HATCH.y + 60 }, 600)).then(() => a.remove())));
-    hin.classList.remove('open');
+    await Promise.all($$('.ast', svg).map((a, i) => wait(i * 180).then(() => glide(a, posOf(a), { x: HATCH.x, y: HATCH.y + 66 }, 600)).then(() => a.remove())));
+    hin.classList.remove('open'); await wait(300);
   }
 
   function start() {
@@ -143,7 +161,7 @@ export function play(host, { onDone, onExit }) {
     crew = Array.from({ length: n }, (_, i) => CREW[(from + i) % CREW.length]);
     g.dots(r);
     L('wins').innerHTML = windows(lv, n);
-    $('.hin', svg).classList.remove('shut', 'open');
+    hatch.classList.remove('shut'); hin.classList.remove('open'); hatch.classList.add('ready');
     L('sign').innerHTML = `<g transform="translate(800 ${lv === 1 ? 446 : 490})"><rect x="-44" y="-44" width="88" height="82" rx="20" fill="#fff" stroke="#3d7bff" stroke-width="7"/><text y="19" text-anchor="middle" font-size="60" font-weight="800" fill="#2756c4" font-family="Rubik">${n}</text></g>`;
     sit = seats(); show(opt.lit);
     crd.set(T.start(n, k));
