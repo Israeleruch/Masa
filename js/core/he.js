@@ -5,6 +5,7 @@ export const UI = {
   appName: 'מַסָּע',
   whereTo: 'לְאָן נוֹסְעִים?',
   paris: 'פָּרִיז',
+  space: 'הֶחָלָל',
   done: 'סִיַּמְתִּי',
   retry: 'בּוֹאִי נְנַסֶּה שׁוּב',
   countAgain: 'בּוֹאִי נִסְפֹּר שׁוּב',
@@ -22,10 +23,12 @@ export const PRAISE = ['כָּל הַכָּבוֹד!', 'יוֹפִי!', 'מְצ�
 // Lines a parent can record, by section. Until a recording exists, the device voice reads the text.
 // The instructions she must read herself, and the story pages, are never recorded: reading comes first.
 const G = 'כללי', PK = 'אורזים', FL = 'טיסה', AR = 'מגיעים', BK = 'המאפייה', MU = 'המוזיאון', TW = 'מגדל אייפל', LT = 'מכתב לאמא';
+const CN = 'ספירה', FU = 'חלל: מתדלקים', SO = 'חלל: כוכבי הלכת', WA = 'חלל: הליכת חלל', ST = 'חלל: סיפורי חלל', RO = 'חלל: רכב הירח', PL = 'חלל: כוכב הלכת שלי';
 export const LINES = [
   { sec: G, key: 'welcome', text: 'שָׁלוֹם! מוּכָנָה לְטִיּוּל?' },
   { sec: G, key: 'pretty', text: 'אֵיזֶה יֹפִי!' },
   { sec: G, key: 'parisIntro', text: 'טָסִים לְפָּרִיז!' },
+  { sec: G, key: 'spaceIntro', text: 'טָסִים לֶחָלָל!' },
   { sec: G, key: 'praise0', text: PRAISE[0] },
   { sec: G, key: 'praise1', text: PRAISE[1] },
   { sec: G, key: 'praise2', text: PRAISE[2] },
@@ -35,6 +38,17 @@ export const LINES = [
   { sec: G, key: 'sticker', text: UI.sticker },
   { sec: G, key: 'didYouKnow', text: 'הַיָּדַעְתְּ?' },
   { sec: G, key: 'remember', text: 'זוֹכֶרֶת?' },
+
+  { sec: CN, key: 'count1', text: 'אַחַת' },
+  { sec: CN, key: 'count2', text: 'שְׁתַּיִם' },
+  { sec: CN, key: 'count3', text: 'שָׁלוֹשׁ' },
+  { sec: CN, key: 'count4', text: 'אַרְבַּע' },
+  { sec: CN, key: 'count5', text: 'חָמֵשׁ' },
+  { sec: CN, key: 'count6', text: 'שֵׁשׁ' },
+  { sec: CN, key: 'count7', text: 'שֶׁבַע' },
+  { sec: CN, key: 'count8', text: 'שְׁמוֹנֶה' },
+  { sec: CN, key: 'count9', text: 'תֵּשַׁע' },
+  { sec: CN, key: 'count10', text: 'עֶשֶׂר' },
 
   { sec: PK, key: 'packIntro', text: 'אוֹרְזִים! קִרְאִי מָה לָשִׂים, וְאֵיפֹה.' },
   { sec: PK, key: 'countAgain', text: UI.countAgain },
@@ -49,8 +63,6 @@ export const LINES = [
 
   { sec: BK, key: 'bakeryIntro', text: 'בּוֹאִי נִקְנֶה מַשֶּׁהוּ טָעִים!' },
   { sec: BK, key: 'demoCosts', text: 'הַקְּרוּאָסוֹן עוֹלֶה 2 מַטְבְּעוֹת.' },
-  { sec: BK, key: 'count1', text: 'אַחַת' },
-  { sec: BK, key: 'count2', text: 'שְׁתַּיִם' },
   { sec: BK, key: 'demoPaid', text: 'שִׁלַּמְנוּ 2 מַטְבְּעוֹת.' },
   { sec: BK, key: 'yourTurn', text: 'עַכְשָׁו תּוֹרֵךְ!' },
   { sec: BK, key: 'tooMuch', text: 'זֶה יוֹתֵר מִדַּי!' },
@@ -69,6 +81,39 @@ export const LINES = [
   { sec: LT, key: 'letterIntro', text: 'בּוֹאִי נִכְתֹּב מִכְתָּב לְאִמָּא.' },
   { sec: LT, key: 'silly', text: 'מַצְחִיק! אֲבָל לֹא נָכוֹן.' },
   { sec: LT, key: 'letterDone', text: 'הַמִּכְתָּב נִשְׁלַח!' },
+
+  { sec: FU, key: 'fuelIntro', text: 'בּוֹאִי נְמַלֵּא דֶּלֶק בַּטִּיל!' },
+  { sec: FU, key: 'notFull', text: 'הַמְּכָל עוֹד לֹא מָלֵא.' },
+  { sec: FU, key: 'tooMuch', text: 'זֶה יוֹתֵר מִדַּי.' },
+  { sec: FU, key: 'liftoff', text: 'הַמְרָאָה!' },
+  { sec: FU, key: 'fuelDone', text: 'הַטִּיל הִמְרִיא!' },
+
+  { sec: SO, key: 'solarIntro', text: 'בּוֹאִי נַכִּיר אֶת כּוֹכְבֵי הַלֶּכֶת!' },
+  { sec: SO, key: 'pl_mercury', text: 'כּוֹכַב חַמָּה' },
+  { sec: SO, key: 'pl_venus', text: 'נֹגַהּ' },
+  { sec: SO, key: 'pl_earth', text: 'כַּדּוּר הָאָרֶץ' },
+  { sec: SO, key: 'pl_mars', text: 'מַאְדִּים' },
+  { sec: SO, key: 'pl_jupiter', text: 'צֶדֶק' },
+  { sec: SO, key: 'pl_saturn', text: 'שַׁבְּתַאי' },
+  { sec: SO, key: 'pl_uranus', text: 'אוּרָנוּס' },
+  { sec: SO, key: 'pl_neptune', text: 'נֶפְּטוּן' },
+  { sec: SO, key: 'solarDone', text: 'הִכַּרְתְּ אֶת כּוֹכְבֵי הַלֶּכֶת!' },
+
+  { sec: WA, key: 'walkIntro', text: 'בּוֹאִי נַעֲזֹר לָאַסְטְרוֹנָאוּטִים לָצֵאת הַחוּצָה.' },
+  { sec: WA, key: 'walkDone', text: 'כֻּלָּם חָזְרוּ לַחֲלָלִית!' },
+
+  { sec: ST, key: 'storiesIntro', text: 'בּוֹאִי נִקְרָא סִפּוּר!' },
+  { sec: ST, key: 'lookBack', text: 'בּוֹאִי נִקְרָא שׁוּב אֶת הָעַמּוּד הַזֶּה.' },
+  { sec: ST, key: 'storiesDone', text: 'קָרָאת סִפּוּר שָׁלֵם!' },
+
+  { sec: RO, key: 'roverIntro', text: 'נוֹסְעִים עַל הַיָּרֵחַ!' },
+  { sec: RO, key: 'roverCount', text: 'סִפְרִי אֶת הַצְּעָדִים.' },
+  { sec: RO, key: 'roverDone', text: 'נָסַעְתְּ עַל הַיָּרֵחַ!' },
+
+  { sec: PL, key: 'planetIntro', text: 'בּוֹאִי נִבְנֶה כּוֹכַב לֶכֶת!' },
+  { sec: PL, key: 'planetDraw', text: 'עַכְשָׁו צַיְּרִי עָלָיו!' },
+  { sec: PL, key: 'planetWrite', text: 'עַכְשָׁו סַפְּרִי עָלָיו.' },
+  { sec: PL, key: 'planetDone', text: 'כּוֹכַב הַלֶּכֶת שֶׁלָּךְ מְרַחֵף בֶּחָלָל!' },
 ];
 export const lineText = k => (LINES.find(l => l.key === k) || {}).text || '';
 
@@ -82,6 +127,19 @@ export const PARIS_STOPS = [
   { id: 'tower', name: 'מִגְדַּל אַיְפֶל' },
   { id: 'letter', name: 'מִכְתָּב לְאִמָּא' },
 ];
+
+// Space stops, in story order.
+export const SPACE_STOPS = [
+  { id: 'fuel', name: 'מְתַדְלְקִים' },
+  { id: 'solar', name: 'כּוֹכְבֵי הַלֶּכֶת' },
+  { id: 'walk', name: 'הֲלִיכַת חָלָל' },
+  { id: 'stories', name: 'סִפּוּרֵי חָלָל' },
+  { id: 'rover', name: 'רֶכֶב הַיָּרֵחַ' },
+  { id: 'planet', name: 'כּוֹכַב הַלֶּכֶת שֶׁלִּי' },
+];
+
+// The name used in stories when no name is set in the parents' corner.
+export const STORY_NAME = 'נוֹעָה';
 
 // ---------- Packing ----------
 export const PUT = 'שִׂימִי';

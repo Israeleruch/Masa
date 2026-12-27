@@ -1,10 +1,10 @@
 // Small pictures for fact cards and answer choices. Each is centered at (0,0), about 120 units wide.
 import { avatar, tower, pastry, starPath, item } from './draw.js';
 
-const cloud = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="-18" cy="4" r="16" fill="#fff"/><circle cx="2" cy="-6" r="20" fill="#fff"/><circle cx="22" cy="4" r="15" fill="#fff"/><rect x="-34" y="4" width="70" height="16" rx="8" fill="#fff"/></g>`;
+export const cloud = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cx="-18" cy="4" r="16" fill="#fff"/><circle cx="2" cy="-6" r="20" fill="#fff"/><circle cx="22" cy="4" r="15" fill="#fff"/><rect x="-34" y="4" width="70" height="16" rx="8" fill="#fff"/></g>`;
 const plane = (x, y, k = 1, rot = -8) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M-46 4 L40 -12 Q50 -12 48 -4 L-38 18Z" fill="#fff" stroke="#cfd8ff" stroke-width="2"/><path d="M-6 0 L-22 -32 H-12 L12 -6Z M-8 12 L-16 34 H-6 L8 10Z" fill="#cfd8ff"/><path d="M-46 4 L-54 -14 H-46 L-34 2Z" fill="#ff5a4e"/></g>`;
 const person = (look, hat) => `<g transform="translate(0 52) scale(.5)">${avatar(look, 'smile')}${hat}</g>`;
-const bg = (c, r = 22) => `<rect x="-60" y="-60" width="120" height="120" rx="${r}" fill="${c}"/>`;
+export const bg = (c, r = 22) => `<rect x="-60" y="-60" width="120" height="120" rx="${r}" fill="${c}"/>`;
 
 export const ICONS = {
   flagFR: () => `<path d="M-46 -50 V56" stroke="#8b93b8" stroke-width="5"/><rect x="-44" y="-48" width="96" height="64" fill="#fff"/><rect x="-44" y="-48" width="32" height="64" fill="#0055a4"/><rect x="20" y="-48" width="32" height="64" fill="#ef4135"/><rect x="-44" y="-48" width="96" height="64" fill="none" stroke="#d7dcf2" stroke-width="2"/>`,

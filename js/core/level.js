@@ -38,3 +38,16 @@ export function weightedPick(keys, wf) {
   for (let i = 0; i < keys.length; i++) { r -= ws[i]; if (r <= 0) return keys[i]; }
   return keys[keys.length - 1];
 }
+
+// A list that is shown in a random order, with no repeats until all of it has appeared.
+// upNext looks at the next n; passed marks them as shown (when a game was finished).
+export function upNext(list, len, n = 1) {
+  const o = (get().orders || {})[list];
+  if (o && o.order.length === len && o.at + n <= len) return o.order.slice(o.at, o.at + n);
+  const last = o?.order[o.at - 1];
+  let order = shuffle([...Array(len).keys()]);
+  if (len > 1 && order[0] === last) order.push(order.shift());
+  update(s => { s.orders = s.orders || {}; s.orders[list] = { order, at: 0 }; });
+  return order.slice(0, n);
+}
+export function passed(list, n = 1) { update(s => { if (s.orders?.[list]) s.orders[list].at += n; }); }

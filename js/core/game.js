@@ -60,7 +60,9 @@ export function shell(host, { title, rounds, onExit, bg = '', layers = [], stage
     miss(voice = 'retry', text = UI.retry) {
       sfx.boop(); g.say(text, true); line(voice, text); g.crd?.unlockAudio();
     },
-    finish(stopId, title, onDone, mod = 'paris') { endWithFact(`${mod}/${stopId}`, stopId, title, onDone); },
+    // Did she leave the game while something was still moving?
+    gone: () => !stage.isConnected,
+    finish(stopId, title, onDone, mod = 'paris') { if (stage.isConnected) endWithFact(`${mod}/${stopId}`, stopId, title, onDone); },
   };
   return g;
 }

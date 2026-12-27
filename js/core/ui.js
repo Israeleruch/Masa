@@ -32,7 +32,7 @@ export function card(host) {
     set(ws) {
       words = ws;
       sent.innerHTML = ws.map((w, i) => w === '\n' ? '<br>' : `<button class="w" data-i="${i}">${esc(w)}</button>`).join(' ');
-      sent.classList.toggle('long', ws.join(' ').length > 46); anim(sent, 'in'); spk.disabled = true; spk.classList.remove('on');
+      const n = ws.join(' ').length; sent.classList.toggle('long', n > 46); sent.classList.toggle('story', n > 170); anim(sent, 'in'); spk.disabled = true; spk.classList.remove('on');
     },
     unlockAudio() { if (spk.disabled) { spk.disabled = false; anim(spk, 'on'); } },
     hint(i) { const w = $(`.w[data-i="${i}"]`, sent); if (w) anim(w, 'hintw'); },
@@ -104,7 +104,7 @@ export function glide(el, from, to, ms = 380, extra = '') {
 }
 
 // Make SVG groups draggable. Each element needs data-x/data-y for its home.
-export function draggable(svg, el, { onDrop, onStart }) {
+export function draggable(svg, el, { onDrop, onStart, onMove }) {
   let drag = null;
   el.addEventListener('pointerdown', e => {
     if (el.classList.contains('busy')) return;
@@ -119,6 +119,7 @@ export function draggable(svg, el, { onDrop, onStart }) {
     const p = svgPt(svg, e);
     drag.x = p.x + drag.dx; drag.y = p.y + drag.dy; drag.moved = true;
     el.setAttribute('transform', `translate(${drag.x} ${drag.y}) scale(1.08)`);
+    onMove?.(p, drag);
   });
   const end = e => {
     if (!drag) return;

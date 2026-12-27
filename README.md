@@ -4,7 +4,9 @@ A Hebrew learning adventure for young readers, built as a web app for the iPad.
 Each module is a trip told as a story; reading, math and knowledge of the world
 are practiced inside small games along the way.
 
-- **Paris** — game 1 (packing) is playable; six more stops are planned.
+- **Paris** — seven games, from packing the bags to a letter home.
+- **Space** — six games: fueling the rocket, the solar system, a spacewalk, stories, a moon rover,
+  and a planet of her own.
 
 ## Privacy
 

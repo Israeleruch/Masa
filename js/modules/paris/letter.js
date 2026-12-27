@@ -6,6 +6,7 @@ import { sfx, tts, unlock, line } from '../../core/audio.js';
 import { level } from '../../core/level.js';
 import { get, putArt } from '../../core/store.js';
 import { shell } from '../../core/game.js';
+import { keyboard, letters } from '../../core/write.js';
 
 const T = {
   title: 'מִכְתָּב לְאִמָּא',
@@ -19,8 +20,6 @@ const T = {
   sent: 'הַמִּכְתָּב נִשְׁלַח!',
   wall: ['פָּרִיז', 'מִגְדָּל', 'קְרוּאָסוֹן', 'מוּזֵיאוֹן', 'מָטוֹס', 'נָהָר', 'רָאִיתִי', 'אָכַלְתִּי', 'אוֹהֶבֶת'],
 };
-// Alphabetical, the way she learned the letters; final forms at the end.
-const KEYS = [['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י'], ['כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר'], ['ש', 'ת', 'ך', 'ם', 'ן', 'ף', 'ץ', '⌫'], ['.', ',', '!', '?', ' ']];
 const SPK = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.2v13.6l-4.8-4.3H4z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.7 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const PEN = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>`;
 const KBD = `<svg width="28" height="26" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h2M9 7h2M13 7h2M17 7h2M21 7h0M7 13h12" stroke-linecap="round"/></svg>`;
@@ -35,7 +34,6 @@ export function play(host, { onDone, onExit }) {
     <rect x="-700" y="600" width="2600" height="700" fill="#d9a273"/>`;
 
   let text = T.start + ' ', mode = 'keys', drew = false, s = 0, base = 0;
-  const letters = t => t.replace(/[^\u05D0-\u05EA]/g, '').length;
   const ui = document.createElement('div');
   ui.className = 'letter';
   ui.innerHTML = `
@@ -56,14 +54,10 @@ export function play(host, { onDone, onExit }) {
   paint();
 
   // Keyboard
-  kb.innerHTML = KEYS.map(row => `<div class="kr">${row.map(k => `<button class="key he ${k === ' ' ? 'space' : ''} ${k === '⌫' ? 'del' : ''} ${/[.,!?]/.test(k) ? 'punct' : ''}" data-k="${k}">${k === ' ' ? '' : k}</button>`).join('')}</div>`).join('');
-  kb.addEventListener('click', e => {
-    const b = e.target.closest('.key'); if (!b) return;
-    unlock(); sfx.pop();
-    const k = b.dataset.k;
+  keyboard(kb, k => {
     if (k === '⌫') { if (text.length > T.start.length + 1) text = text.slice(0, -1); }
     else text += k;
-    paint(); anim(b, 'pressed');
+    paint();
   });
 
   // Word wall: tap to hear; she copies it herself.
