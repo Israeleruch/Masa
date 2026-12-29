@@ -3,6 +3,7 @@ import * as H from './core/he.js';
 import { avatar, SKINS, HAIR_COLORS, HAIR_STYLES, DRESSES, DEFAULT_LOOK, parisBackdrop, STOP_ICONS, lock, sticker, tower, bag } from './art/draw.js';
 import { $, $$, esc, holdToOpen, anim } from './core/ui.js';
 import { get, update, reset, putRec, getRec, delRec, recKeys, allArt, clearArt } from './core/store.js';
+import { level } from './core/level.js';
 import { line, sfx, tts } from './core/audio.js';
 import { spaceBackdrop, myPlanet, nameTag, fitTag } from './art/space.js';
 import { factFor, showFact, seenFacts, factLines, poolKeys } from './core/facts.js';
@@ -106,11 +107,13 @@ export const MODULES = {
     pos: [[170, 560], [330, 600], [480, 515], [640, 575], [800, 500], [955, 565], [1075, 465]],
     // For the parent corner, in plain Hebrew.
     plain: { packing: 'אורזים', flight: 'טיסה', arriving: 'מגיעים', bakery: 'המאפייה', museum: 'המוזיאון', tower: 'מגדל אייפל', letter: 'מכתב לאמא' },
+    tab: 'פריז', skills: { packing: 'קריאה', flight: 'מספרים', arriving: 'קריאה', bakery: 'חיבור', museum: 'חיבור', tower: 'מספרים', letter: 'כתיבה' },
   },
   space: {
     name: H.UI.space, stops: H.SPACE_STOPS, backdrop: spaceBackdrop, trail: '#ffd23f', stamp: true, planets: true,
     pos: [[170, 590], [355, 455], [560, 560], [720, 385], [915, 500], [1050, 285]],
-    plain: { fuel: 'חלל: מתדלקים', solar: 'חלל: כוכבי הלכת', walk: 'חלל: הליכת חלל', stories: 'חלל: סיפורי חלל', rover: 'חלל: רכב הירח', planet: 'חלל: כוכב הלכת שלי' },
+    plain: { fuel: 'מתדלקים', solar: 'כוכבי הלכת', walk: 'הליכת חלל', stories: 'סיפורי חלל', rover: 'רכב הירח', planet: 'כוכב הלכת שלי' },
+    tab: 'חלל', skills: { fuel: 'חיבור', solar: 'קריאה', walk: 'חיסור', stories: 'קריאה', rover: 'חיבור וחיסור' },   // no skill: a game without levels
   },
 };
 
@@ -191,7 +194,7 @@ function recGroups() {
     if (!g) groups.push(g = [l.sec, []]);
     g[1].push(l);
   }
-  for (const [id, M] of Object.entries(MODULES)) for (const st of M.stops) groups.push([`הידעת? — ${M.plain[st.id]}`, factLines(`${id}/${st.id}`)]);
+  for (const [id, M] of Object.entries(MODULES)) for (const st of M.stops) groups.push([`הידעת? — ${id === 'paris' ? '' : M.tab + ': '}${M.plain[st.id]}`, factLines(`${id}/${st.id}`)]);
   return groups;
 }
 
@@ -220,11 +223,18 @@ function passport(id, done) {
 }
 
 // ---------- Parent corner (for adults: plain Hebrew) ----------
-const SKILLS = [
-  ['reading', 'קריאה', 'פריז: אורזים, מגיעים, מכתב. חלל: כוכבי הלכת, סיפורים'],
-  ['num', 'מספרים', 'פריז: טיסה, מגדל, ספירת חולצות'],
-  ['add', 'חיבור וחיסור', 'פריז: מאפייה, מוזיאון. חלל: מתדלקים, הליכת חלל, רכב הירח'],
-];
+// Levels: a tab per module, all closed at first; an open tab lists the module's games.
+function levelTabs(s) {
+  const mods = Object.entries(MODULES);
+  const row = (id, M, st) => {
+    const key = `${id}/${st.id}`, plain = M.plain[st.id], skill = M.skills[st.id], a = s.gameStats[key] || [];
+    const name = `<span>${plain}<small class="hint">${skill || 'בלי רמות'}${a.length ? ` · ${a.reduce((x, y) => x + y, 0)} מתוך ${a.length}` : ''}</small></span>`;
+    if (!skill) return `<div class="lv">${name}</div>`;
+    return `<div class="lv" data-k="${key}">${name}${[1, 2, 3].map(n => `<button class="btn seg ${level(key) === n ? 'on' : ''}" data-n="${n}" aria-pressed="${level(key) === n}" aria-label="${plain}, רמה ${n}">${n}</button>`).join('')}</div>`;
+  };
+  return `<div class="lvtabs">${mods.map(([id, M]) => `<button class="btn lvtab" data-m="${id}" aria-expanded="false" aria-controls="lv-${id}">${M.tab}</button>`).join('')}</div>
+    ${mods.map(([id, M]) => `<div id="lv-${id}" hidden>${M.stops.map(st => row(id, M, st)).join('')}</div>`).join('')}`;
+}
 
 export function parent(host) {
   const s = get();
@@ -250,8 +260,8 @@ export function parent(host) {
         </section>
 
         <section><h2>רמות</h2>
-          <p class="hint">הרמות לא משתנות לבד, רק כאן. ליד כל רמה: כמה מעשר התשובות האחרונות היו נכונות בניסיון הראשון.</p>
-          ${SKILLS.map(([k, name, what]) => { const a = (s.stats || {})[k] || []; return `<div class="lv" data-k="${k}"><span>${name}<small class="hint">${what}</small></span>${[1, 2, 3].map(n => `<button class="btn seg ${s.levels[k] === n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}<small class="hint lvstat">${a.length ? `${a.reduce((x, y) => x + y, 0)} מתוך ${a.length}` : 'עוד אין תשובות'}</small></div>`; }).join('')}
+          <p class="hint">לכל משחק רמה משלו, והיא משתנה רק כאן. מתחת לשם: כמה מעשר התשובות האחרונות במשחק היו נכונות בניסיון הראשון.</p>
+          ${levelTabs(s)}
           <label class="tog"><input type="checkbox" id="pc-wordtap" ${s.wordTap ? 'checked' : ''}> לחיצה על מילה מקריאה אותה</label>
         </section>
 
@@ -274,8 +284,15 @@ export function parent(host) {
   $('#pc-unlock', host).addEventListener('change', e => update(st => { st.unlockAll = e.target.checked; }));
   $$('.lv', host).forEach(row => row.addEventListener('click', e => {
     const b = e.target.closest('.seg'); if (!b) return;
-    update(st => { st.levels[row.dataset.k] = +b.dataset.n; });
-    $$('.seg', row).forEach(x => x.classList.toggle('on', x === b));
+    update(st => { st.gameLevels[row.dataset.k] = +b.dataset.n; });
+    $$('.seg', row).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  }));
+  $$('.lvtab', host).forEach(t => t.addEventListener('click', () => {
+    const open = t.getAttribute('aria-expanded') !== 'true';      // a tap on the open tab closes it
+    $$('.lvtab', host).forEach(x => {
+      const on = x === t && open;
+      x.setAttribute('aria-expanded', on); $('#lv-' + x.dataset.m, host).hidden = !on;
+    });
   }));
   const rb = $('#pc-reset', host); let armed = false;
   rb.addEventListener('click', () => {

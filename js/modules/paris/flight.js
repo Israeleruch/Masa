@@ -52,7 +52,7 @@ function randomLook() {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('num'), n = lv === 1 ? 10 : 20;
+  const lv = level('paris/flight'), n = lv === 1 ? 10 : 20;
   const C = cabin(n);
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: C.svg, layers: ['paxL'] });
   const { svg, L, crd } = g;
@@ -103,7 +103,7 @@ export function play(host, { onDone, onExit }) {
       await glide(pax, { x, y: DOOR.y }, { x, y: SEAT_Y[type] + 40 }, 300, ' scale(.8)');
       pax.remove(); taken.add(row + type);
       $('.sitter', s).innerHTML = `<circle cy="-4" r="15" fill="${SKINS[R.look.skin] || SKINS[0]}"/><path d="M-15 -6 Q-15 -22 0 -22 Q15 -22 15 -6 Q8 -14 0 -13 Q-8 -14 -15 -6Z" fill="${HAIR_COLORS[R.look.hairColor] || HAIR_COLORS[1]}"/>`;
-      await g.win(r, 'num', misses, { x, y: SEAT_Y[type] });
+      await g.win(r, 'paris/flight', misses, { x, y: SEAT_Y[type] });
       r++;
       if (r >= ROUNDS) return fly();
       startRound();

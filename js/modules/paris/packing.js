@@ -44,7 +44,7 @@ function planFor(lv) {
 // ---------- The game ----------
 export function play(host, { onDone, onExit }) {
   const look = get().profile.look || DEFAULT_LOOK;
-  const P = planFor(level('reading'));
+  const P = planFor(level('paris/packing'));
   const N = P.rounds.length;
   host.innerHTML = `
     <div class="game">
@@ -229,7 +229,7 @@ export function play(host, { onDone, onExit }) {
   async function win() {
     busy = true;
     const first = misses === 0;
-    record(R.kind === 'count' ? 'num' : 'reading', { firstTry: first, misses });
+    record('paris/packing', { firstTry: first, misses });
     (R.tasks || []).forEach(t => seen('word:' + t.item, first));
     sfx.chime(); crd.light(); setMood('cheer'); burst(L('fxL'), 1122, 520, 16);
     const name = get().profile.name;

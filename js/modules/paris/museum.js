@@ -91,7 +91,7 @@ function curtain(i, m) {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('add');
+  const lv = level('paris/museum');
   const kinds = shuffle(['portrait', 'landscape', 'still']);
   // Level 1: two groups; earlier groups stay in view, with their number on the floor below.
   // Level 2: three groups; the earlier curtain closes and shows its number, so she counts on.
@@ -148,7 +148,7 @@ export function play(host, { onDone, onExit }) {
     const ans = total + groups[i].n;
     ask(ans, async () => {
       total = ans;
-      await g.win(s, 'add', misses, { x: 1150 - (1100 / m) * (i + 0.5), y: 320 });
+      await g.win(s, 'paris/museum', misses, { x: 1150 - (1100 / m) * (i + 0.5), y: 320 });
       next();
     });
   }

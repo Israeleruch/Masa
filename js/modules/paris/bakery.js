@@ -70,7 +70,7 @@ function scene(lv) {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('add'), look = get().profile.look || DEFAULT_LOOK;
+  const lv = level('paris/bakery'), look = get().profile.look || DEFAULT_LOOK;
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: scene(lv), layers: ['me', 'flap', 'coinsL', 'goodsL'] });
   // She pays by putting coins on the tray and pressing "done": the sum is checked only then.
   const doneBtn = document.createElement('button');
@@ -153,7 +153,7 @@ export function play(host, { onDone, onExit }) {
     busy = true; lastPay = pay;
     await sale(onTray);
     if (R.change) return askChange();
-    await g.win(r, 'add', misses, { x: ME.x, y: 480 });
+    await g.win(r, 'paris/bakery', misses, { x: ME.x, y: 480 });
     next();
   }
 
@@ -180,7 +180,7 @@ export function play(host, { onDone, onExit }) {
       if (busy) return;
       if (+v === ans) {
         busy = true; b.classList.add('right'); L('flap').innerHTML = '';
-        await g.win(r, 'add', misses, { x: 600, y: 640 });
+        await g.win(r, 'paris/bakery', misses, { x: 600, y: 640 });
         box.remove(); next();
       } else { misses++; anim(b, 'wob'); g.miss(); }
     }, 'side');

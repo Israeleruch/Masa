@@ -56,7 +56,7 @@ const SCENES = [
 ];
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('reading'), look = get().profile.look || DEFAULT_LOOK;
+  const lv = level('paris/arriving'), look = get().profile.look || DEFAULT_LOOK;
   const g = shell(host, { title: TITLE, rounds: PAGES.length + 1, onExit, layers: ['pic', 'thumbs'] });
   const { L, crd, stage } = g;
   stage.insertAdjacentHTML('beforeend', `<button class="turn next" aria-label="הַלְאָה">${NEXT}</button><button class="turn prev" aria-label="אָחוֹרָה">${PREV}</button>`);
@@ -103,7 +103,7 @@ export function play(host, { onDone, onExit }) {
         t.classList.add('ok'); sfx.pop(); next++;
         $('.badge', t).innerHTML = `<circle cx="140" cy="-100" r="34" fill="#36b87a"/><text class="he" x="140" y="-88" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">${next}</text>`;
         if (next === picks.length) {
-          await g.win(PAGES.length, 'reading', misses, { x: 600, y: 360 });
+          await g.win(PAGES.length, 'paris/arriving', misses, { x: 600, y: 360 });
           g.finish('arriving', 'הַסִּיּוּר הָרִאשׁוֹן!', onDone);
         }
       } else {

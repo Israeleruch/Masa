@@ -60,7 +60,7 @@ function sky() {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('reading'), P = plan(lv), items = shuffle(Object.keys(ITEM_ET));
+  const lv = level('space/solar'), P = plan(lv), items = shuffle(Object.keys(ITEM_ET));
   const g = shell(host, { title: 'כּוֹכְבֵי הַלֶּכֶת', rounds: ROUNDS, onExit, bg: sky(), stageClass: 'dark', layers: ['planets', 'names', 'placed', 'hand'] });
   const { svg, L, crd } = g;
   L('planets').innerHTML = PLANET_ORDER.map(p => `<g class="pl" data-p="${p}" transform="translate(${POS[p]})"><g class="pli"><circle class="aim" r="${R(p) + 13}" fill="#fff"/>${planet(p, R(p))}</g></g>`).join('')
@@ -103,7 +103,7 @@ export function play(host, { onDone, onExit }) {
       name(p); sfx.pop(); anim($(`.pl[data-p="${p}"] .pli`, svg), 'pop');
       await Promise.race([line('pl_' + p), wait(1800)]);
       if (g.gone()) return;
-      await g.win(r, 'reading', misses, { x: POS[p][0], y: POS[p][1] });
+      await g.win(r, 'space/solar', misses, { x: POS[p][0], y: POS[p][1] });
       if (g.gone()) return;
       r++; r < ROUNDS ? start() : g.finish('solar', lineText('solarDone'), onDone, 'space');
     } else {
