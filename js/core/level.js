@@ -1,13 +1,12 @@
-// Three levels: reading, numbers (recognize, compare) and adding. Levels change only in the
-// parents' corner. Each answer is logged so the parent can see how it is going.
+// Every game has its own level, 1 to 3, under its key ('paris/packing'). Levels change only in the
+// parents' corner. Each answer is logged per game so the parent can see how it is going.
 import { get, update } from './store.js';
 
-export const level = skill => get().levels[skill] || 1;
+export const level = game => get().gameLevels[game] || 1;
 
-export function record(skill, { firstTry }) {
+export function record(game, { firstTry }) {
   update(s => {
-    s.stats = s.stats || {};
-    const a = (s.stats[skill] = s.stats[skill] || []);
+    const a = (s.gameStats[game] = s.gameStats[game] || []);
     a.push(firstTry ? 1 : 0);
     if (a.length > 10) a.splice(0, a.length - 10);
   });

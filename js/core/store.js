@@ -1,10 +1,21 @@
 // Everything personal lives here, on this device only: never uploaded.
 const KEY = 'masa:v1';
 
+// Levels used to be set per skill. The skill each game followed, to carry those levels over once.
+const OLD_SKILL = {
+  'paris/packing': 'reading', 'paris/flight': 'num', 'paris/arriving': 'reading', 'paris/bakery': 'add',
+  'paris/museum': 'add', 'paris/tower': 'num', 'paris/letter': 'reading',
+  'space/fuel': 'add', 'space/solar': 'reading', 'space/walk': 'add', 'space/stories': 'reading', 'space/rover': 'add',
+};
+function fromSkills(old = {}) {
+  const of = k => old[k] || (k !== 'reading' && old.math) || 1;      // math: an even older single level
+  return Object.fromEntries(Object.entries(OLD_SKILL).map(([game, k]) => [game, of(k)]));
+}
+
 const fresh = () => ({
   profile: { name: '', home: '', look: null },
-  levels: { reading: 1, num: 1, add: 1 },   // reading; numbers (recognize, compare); adding
-  stats: {},             // { reading: [1,0,1,…] } the last answers per skill, 1 = right on the first try
+  gameLevels: {},        // { 'paris/packing': 2 } 1 when missing
+  gameStats: {},         // { 'paris/packing': [1,0,1,…] } the last answers, 1 = right on the first try
   wordTap: false,        // tapping a single word reads it aloud
   stickers: {},          // { 'paris/packing': true }
   seen: {},              // item mastery: { 'word:hat': [firstTryRight, needHelp] }
@@ -18,10 +29,8 @@ function load() {
     if (!raw) return fresh();
     const s = JSON.parse(raw);
     const f = fresh();
-    const lv = { ...f.levels, ...s.levels };
-    if (s.levels && s.levels.math && !s.levels.num) { lv.num = s.levels.math; lv.add = s.levels.math; }   // older single math level
-    delete lv.math; delete s.streak;
-    return { ...f, ...s, profile: { ...f.profile, ...s.profile }, levels: lv };
+    if (!s.gameLevels) s.gameLevels = fromSkills(s.levels);
+    return { ...f, ...s, profile: { ...f.profile, ...s.profile } };
   } catch { return fresh(); }
 }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }

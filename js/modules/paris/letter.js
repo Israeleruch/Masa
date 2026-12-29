@@ -25,7 +25,7 @@ const PEN = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke=
 const KBD = `<svg width="28" height="26" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 7h2M9 7h2M13 7h2M17 7h2M21 7h0M7 13h12" stroke-linecap="round"/></svg>`;
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('reading'), look = get().profile.look || DEFAULT_LOOK, home = get().profile.home;
+  const lv = level('paris/letter'), look = get().profile.look || DEFAULT_LOOK, home = get().profile.home;
   const steps = lv === 1 ? ['tiles', 'write'] : ['write'];
   const g = shell(host, { title: T.title, rounds: steps.length + 1, onExit, layers: ['cafe', 'fly'] });
   const { svg, L, crd, stage } = g;
@@ -99,7 +99,7 @@ export function play(host, { onDone, onExit }) {
       const b = e.target.closest('.choice'); if (!b) return;
       if (b.textContent === T.tiles[0]) {
         b.classList.add('right'); text = `${T.start} ${T.me} ${T.tiles[0]}. `; paint();
-        await g.win(0, 'reading', misses, { x: 600, y: 300 });
+        await g.win(0, 'paris/letter', misses, { x: 600, y: 300 });
         box.remove(); next();
       } else { misses++; anim(b, 'wob'); g.miss('silly', T.silly); }
     });

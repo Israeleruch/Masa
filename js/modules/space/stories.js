@@ -60,7 +60,7 @@ export function pickQuestions(story, lv) {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('reading'), me = get().profile.look || DEFAULT_LOOK, name = get().profile.name || STORY_NAME;
+  const lv = level('space/stories'), me = get().profile.look || DEFAULT_LOOK, name = get().profile.name || STORY_NAME;
   const story = STORIES[upNext('space/stories', STORIES.length)[0]], qs = pickQuestions(story, lv);
   const fill = s => s.replaceAll('{n}', name), words = s => fill(s).split(' ');
   const g = shell(host, { title: fill(story.title), rounds: story.pages.length + qs.length, onExit, stageClass: 'dark', layers: ['pic'] });
@@ -106,7 +106,7 @@ export function play(host, { onDone, onExit }) {
     const k = +b.dataset.k;
     if (k === 0) {
       b.classList.add('right');
-      await g.win(story.pages.length + qi, 'reading', misses, { x: 600, y: 360 });
+      await g.win(story.pages.length + qi, 'space/stories', misses, { x: 600, y: 360 });
       if (g.gone()) return;
       if (qi + 1 < qs.length) return ask(qi + 1);
       passed('space/stories');

@@ -69,7 +69,7 @@ const funnel = () => `<path d="M${TANK.x - 84} 66 H${TANK.x + 84} L${TANK.x + 34
   <g class="valve" transform="translate(${TANK.x} 154)"><circle r="17" fill="#ff4d6d" stroke="#fff" stroke-width="4"/><g class="vh"><rect x="-26" y="-5" width="52" height="10" rx="5" fill="#fff"/></g></g>`;
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('add'), P = plan(lv), sizes = BOTTLES[lv];
+  const lv = level('space/fuel'), P = plan(lv), sizes = BOTTLES[lv];
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg: pad(), stageClass: 'dark', layers: ['ship', 'tank', 'nums', 'shelves', 'bottles', 'pour', 'cdown'] });
   const { svg, L, crd, stage } = g;
   L('ship').innerHTML = `<g class="lift" transform="translate(172 ${GROUND - 16})"><g class="fire"></g><g transform="scale(1.2)">${rocket()}</g></g>`;
@@ -156,7 +156,7 @@ export function play(host, { onDone, onExit }) {
     }
     $('.vh', svg).setAttribute('transform', '');
     if (sum === full) {
-      await g.win(r, 'add', misses, { x: TANK.x, y: yOf(full) });
+      await g.win(r, 'space/fuel', misses, { x: TANK.x, y: yOf(full) });
       if (g.gone()) return;
       $('.hose', svg).setAttribute('stroke', FUEL);      // into the rocket
       $('.now', svg).remove(); await flow(0, 700);

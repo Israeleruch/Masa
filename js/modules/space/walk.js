@@ -66,7 +66,7 @@ function windows(lv, n) {
 }
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('add'), P = plan(lv), opt = LV[lv];
+  const lv = level('space/walk'), P = plan(lv), opt = LV[lv];
   const bg = `${night(80, 31)}<g transform="translate(-40 800)">${planet('earth', 330)}</g>`;
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg, stageClass: 'dark', layers: ['ship', 'wins', 'sign', 'ropes', 'outside'] });
   const { svg, L, crd, stage } = g;
@@ -140,7 +140,7 @@ export function play(host, { onDone, onExit }) {
         await wait(750);
         if (g.gone()) return;
       }
-      await g.win(r, 'add', misses, { x: 780, y: 330 });
+      await g.win(r, 'space/walk', misses, { x: 780, y: 330 });
       if (g.gone()) return;
       box.remove(); await comeBack();
       if (g.gone()) return;

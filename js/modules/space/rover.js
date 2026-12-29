@@ -30,7 +30,7 @@ export function plan(lv) {
 const Y = 500;
 
 export function play(host, { onDone, onExit }) {
-  const lv = level('add'), P = plan(lv), max = LV[lv].max;
+  const lv = level('space/rover'), P = plan(lv), max = LV[lv].max;
   const bg = `${night(70, 47)}<g transform="translate(980 130)">${planet('earth', 70)}</g>${moonGround(380)}`;
   const g = shell(host, { title: T.title, rounds: ROUNDS, onExit, bg, stageClass: 'dark', layers: ['track', 'marks', 'flagL', 'car'] });
   const { svg, L, crd } = g;
@@ -83,7 +83,7 @@ export function play(host, { onDone, onExit }) {
       await wait(480);
       if (g.gone()) return;
     }
-    await g.win(r, 'add', misses, { x: X(R.end), y: Y - 60 });
+    await g.win(r, 'space/rover', misses, { x: X(R.end), y: Y - 60 });
     if (g.gone()) return;
     r++; r < ROUNDS ? start() : g.finish('rover', lineText('roverDone'), onDone, 'space');
   }

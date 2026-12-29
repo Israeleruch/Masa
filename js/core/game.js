@@ -46,9 +46,9 @@ export function shell(host, { title, rounds, onExit, bg = '', layers = [], stage
     say: makeBubble(stage),
     dots(r) { $$('.dots i', host).forEach((d, i) => d.classList.toggle('on', i < r)); },
     praiseI: Math.floor(Math.random() * PRAISE.length),
-    // Praise a solved round, record it for the level, light the dot.
-    async win(r, skill, misses, { x = 1100, y = 500, ms = 1800 } = {}) {
-      record(skill, { firstTry: misses === 0, misses });
+    // Praise a solved round, record it for the game, light the dot.
+    async win(r, game, misses, { x = 1100, y = 500, ms = 1800 } = {}) {
+      record(game, { firstTry: misses === 0, misses });
       sfx.chime(); g.crd?.light(); burst(g.L('fxL'), x, y, 16);
       const name = get().profile.name;
       g.praiseI = (g.praiseI + 1) % PRAISE.length;
